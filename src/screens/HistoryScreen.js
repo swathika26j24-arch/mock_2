@@ -167,9 +167,6 @@ export function HistoryScreen({ navigation }) {
       if (meta.reviewCount != null && meta.reviewCount > 0) {
         parts.push(`${meta.reviewCount} ${th.reviewSuffix}`);
       }
-      if (meta.age != null) {
-        parts.push(`${th.ageLabel}: ${meta.age}`);
-      }
       return {
         title: th.eligibilityTitle,
         subtitle: parts.join(' · '),

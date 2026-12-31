@@ -1,10 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { LANGUAGES } from '../constants';
+import { DEFAULT_SAVED_SCHEME_IDS } from '../data';
 
 const STORAGE_KEYS = {
   LANGUAGE: '@kisora/language',
   ONBOARDED: '@kisora/has_onboarded',
+  SAVED_SCHEMES: '@kisora/saved_schemes',
 };
 
 const AppContext = createContext(null);
@@ -14,16 +16,19 @@ export function AppProvider({ children }) {
   const [showSplash, setShowSplash] = useState(true);
   const [language, setLanguageState] = useState(LANGUAGES.EN);
   const [hasOnboarded, setHasOnboarded] = useState(false);
+  const [savedSchemeIds, setSavedSchemeIds] = useState(DEFAULT_SAVED_SCHEME_IDS);
 
   useEffect(() => {
     let isMounted = true;
 
     async function hydrate() {
       try {
-        const [storedLanguage, storedOnboarded] = await AsyncStorage.multiGet([
-          STORAGE_KEYS.LANGUAGE,
-          STORAGE_KEYS.ONBOARDED,
-        ]);
+        const [storedLanguage, storedOnboarded, storedSaved] =
+          await AsyncStorage.multiGet([
+            STORAGE_KEYS.LANGUAGE,
+            STORAGE_KEYS.ONBOARDED,
+            STORAGE_KEYS.SAVED_SCHEMES,
+          ]);
 
         if (!isMounted) return;
 
@@ -34,6 +39,13 @@ export function AppProvider({ children }) {
 
         if (storedOnboarded?.[1] === 'true') {
           setHasOnboarded(true);
+        }
+
+        if (storedSaved?.[1]) {
+          const parsed = JSON.parse(storedSaved[1]);
+          if (Array.isArray(parsed)) {
+            setSavedSchemeIds(parsed);
+          }
         }
       } catch {
         // Ignore storage read failures and proceed with defaults
@@ -79,6 +91,24 @@ export function AppProvider({ children }) {
     }
   }, []);
 
+  const toggleSavedScheme = useCallback((schemeId) => {
+    setSavedSchemeIds((prev) => {
+      const next = prev.includes(schemeId)
+        ? prev.filter((id) => id !== schemeId)
+        : [schemeId, ...prev];
+
+      AsyncStorage.setItem(STORAGE_KEYS.SAVED_SCHEMES, JSON.stringify(next)).catch(
+        () => {}
+      );
+      return next;
+    });
+  }, []);
+
+  const isSchemeSaved = useCallback(
+    (schemeId) => savedSchemeIds.includes(schemeId),
+    [savedSchemeIds]
+  );
+
   const finishSplash = useCallback(() => {
     setShowSplash(false);
   }, []);
@@ -93,6 +123,9 @@ export function AppProvider({ children }) {
       hasOnboarded,
       completeOnboarding,
       resetOnboarding,
+      savedSchemeIds,
+      toggleSavedScheme,
+      isSchemeSaved,
     }),
     [
       isReady,
@@ -103,6 +136,9 @@ export function AppProvider({ children }) {
       hasOnboarded,
       completeOnboarding,
       resetOnboarding,
+      savedSchemeIds,
+      toggleSavedScheme,
+      isSchemeSaved,
     ]
   );
 

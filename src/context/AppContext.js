@@ -7,6 +7,7 @@ const STORAGE_KEYS = {
   LANGUAGE: '@kisora/language',
   ONBOARDED: '@kisora/has_onboarded',
   SAVED_SCHEMES: '@kisora/saved_schemes',
+  GUIDE_PROGRESS: '@kisora/guide_progress',
 };
 
 const AppContext = createContext(null);
@@ -17,17 +18,19 @@ export function AppProvider({ children }) {
   const [language, setLanguageState] = useState(LANGUAGES.EN);
   const [hasOnboarded, setHasOnboarded] = useState(false);
   const [savedSchemeIds, setSavedSchemeIds] = useState(DEFAULT_SAVED_SCHEME_IDS);
+  const [guideProgress, setGuideProgress] = useState({});
 
   useEffect(() => {
     let isMounted = true;
 
     async function hydrate() {
       try {
-        const [storedLanguage, storedOnboarded, storedSaved] =
+        const [storedLanguage, storedOnboarded, storedSaved, storedGuide] =
           await AsyncStorage.multiGet([
             STORAGE_KEYS.LANGUAGE,
             STORAGE_KEYS.ONBOARDED,
             STORAGE_KEYS.SAVED_SCHEMES,
+            STORAGE_KEYS.GUIDE_PROGRESS,
           ]);
 
         if (!isMounted) return;
@@ -45,6 +48,13 @@ export function AppProvider({ children }) {
           const parsed = JSON.parse(storedSaved[1]);
           if (Array.isArray(parsed)) {
             setSavedSchemeIds(parsed);
+          }
+        }
+
+        if (storedGuide?.[1]) {
+          const parsedGuide = JSON.parse(storedGuide[1]);
+          if (parsedGuide && typeof parsedGuide === 'object') {
+            setGuideProgress(parsedGuide);
           }
         }
       } catch {
@@ -109,6 +119,65 @@ export function AppProvider({ children }) {
     [savedSchemeIds]
   );
 
+  const persistGuideProgress = useCallback((nextProgress) => {
+    AsyncStorage.setItem(
+      STORAGE_KEYS.GUIDE_PROGRESS,
+      JSON.stringify(nextProgress)
+    ).catch(() => {});
+  }, []);
+
+  const toggleGuideItem = useCallback(
+    (schemeId, bucket, itemId) => {
+      if (!schemeId) return;
+      setGuideProgress((prev) => {
+        const currentScheme = prev[schemeId] || { documents: [], steps: [] };
+        const currentList = currentScheme[bucket] || [];
+        const nextList = currentList.includes(itemId)
+          ? currentList.filter((id) => id !== itemId)
+          : [...currentList, itemId];
+
+        const next = {
+          ...prev,
+          [schemeId]: {
+            ...currentScheme,
+            [bucket]: nextList,
+          },
+        };
+        persistGuideProgress(next);
+        return next;
+      });
+    },
+    [persistGuideProgress]
+  );
+
+  const toggleGuideDocument = useCallback(
+    (schemeId, docId) => toggleGuideItem(schemeId, 'documents', docId),
+    [toggleGuideItem]
+  );
+
+  const toggleGuideStep = useCallback(
+    (schemeId, stepNumber) => toggleGuideItem(schemeId, 'steps', stepNumber),
+    [toggleGuideItem]
+  );
+
+  const resetGuideProgress = useCallback(
+    (schemeId) => {
+      if (!schemeId) return;
+      setGuideProgress((prev) => {
+        const next = { ...prev };
+        delete next[schemeId];
+        persistGuideProgress(next);
+        return next;
+      });
+    },
+    [persistGuideProgress]
+  );
+
+  const getGuideProgress = useCallback(
+    (schemeId) => guideProgress[schemeId] || { documents: [], steps: [] },
+    [guideProgress]
+  );
+
   const finishSplash = useCallback(() => {
     setShowSplash(false);
   }, []);
@@ -126,6 +195,11 @@ export function AppProvider({ children }) {
       savedSchemeIds,
       toggleSavedScheme,
       isSchemeSaved,
+      guideProgress,
+      getGuideProgress,
+      toggleGuideDocument,
+      toggleGuideStep,
+      resetGuideProgress,
     }),
     [
       isReady,
@@ -139,6 +213,11 @@ export function AppProvider({ children }) {
       savedSchemeIds,
       toggleSavedScheme,
       isSchemeSaved,
+      guideProgress,
+      getGuideProgress,
+      toggleGuideDocument,
+      toggleGuideStep,
+      resetGuideProgress,
     ]
   );
 

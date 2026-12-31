@@ -163,6 +163,7 @@ export function DocumentChecklist({
                       },
                     ]}
                     accessibilityRole="button"
+                    accessibilityLabel={`${doc.name[language] || doc.name.en}: ${option.label}`}
                     accessibilityState={{ selected: active }}
                   >
                     <Text

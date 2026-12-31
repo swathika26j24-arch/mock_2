@@ -4,9 +4,17 @@ import { colors, fontSize, fontWeight, spacing, typography } from '../../theme';
 export function SectionHeader({ title, actionLabel, onAction, style }) {
   return (
     <View style={[styles.row, style]}>
-      <Text style={typography.caption}>{title}</Text>
+      <Text accessibilityRole="header" style={typography.caption}>
+        {title}
+      </Text>
       {actionLabel && onAction ? (
-        <TouchableOpacity onPress={onAction} activeOpacity={0.7} hitSlop={8}>
+        <TouchableOpacity
+          onPress={onAction}
+          activeOpacity={0.7}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={actionLabel}
+        >
           <Text style={styles.action}>{actionLabel}</Text>
         </TouchableOpacity>
       ) : null}

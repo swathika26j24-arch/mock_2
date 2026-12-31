@@ -18,6 +18,8 @@ export function Input({
   editable = true,
   containerStyle,
   inputStyle,
+  accessibilityLabel,
+  rightIconAccessibilityLabel = 'Clear input',
   ...rest
 }) {
   const [isFocused, setIsFocused] = useState(false);
@@ -61,6 +63,7 @@ export function Input({
           textAlignVertical={multiline ? 'top' : 'center'}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
+          accessibilityLabel={accessibilityLabel || label || placeholder}
           style={[styles.input, multiline && styles.multilineInput, inputStyle]}
           {...rest}
         />
@@ -70,6 +73,8 @@ export function Input({
             onPress={onRightIconPress}
             disabled={!onRightIconPress}
             hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={rightIconAccessibilityLabel}
           >
             <Ionicons name={rightIcon} size={20} color={colors.textMuted} />
           </TouchableOpacity>
@@ -77,7 +82,9 @@ export function Input({
       </View>
 
       {error ? (
-        <Text style={styles.errorText}>{error}</Text>
+        <Text style={styles.errorText} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
       ) : helperText ? (
         <Text style={styles.helperText}>{helperText}</Text>
       ) : null}

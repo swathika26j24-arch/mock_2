@@ -7,6 +7,9 @@ export function CategoryChip({ icon, label, active = false, onPress, style }) {
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active }}
       style={[styles.chip, active && styles.chipActive, style]}
     >
       <View style={[styles.iconWrap, active && styles.iconWrapActive]}>

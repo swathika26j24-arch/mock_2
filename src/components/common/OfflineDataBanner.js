@@ -30,8 +30,17 @@ export function OfflineDataBanner({
   const verificationDate = cacheMeta?.verificationDate || '—';
   const cachedTime = formatCacheDate(cacheMeta?.cachedAt);
 
+  const combinedLabel = `${isCached ? labels.sourceCached : labels.sourceBundled}. ${
+    isOnline === false ? labels.offlineMode : labels.offlineReady
+  }. ${labels.sampleDatePrefix}: ${verificationDate}`;
+
   return (
-    <View style={[styles.container, style]}>
+    <View
+      style={[styles.container, style]}
+      accessible={true}
+      accessibilityRole="text"
+      accessibilityLabel={combinedLabel}
+    >
       <View style={styles.pillRow}>
         <View style={[styles.pill, isCached ? styles.cachedPill : styles.bundledPill]}>
           <Ionicons

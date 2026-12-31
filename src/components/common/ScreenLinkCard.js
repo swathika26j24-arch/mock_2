@@ -4,8 +4,14 @@ import { colors, fontSize, fontWeight, radius, spacing } from '../../theme';
 import { Card } from './Card';
 
 export function ScreenLinkCard({ title, subtitle, icon, onPress, variant = 'elevated' }) {
+  const combinedLabel = subtitle ? `${title}. ${subtitle}` : title;
   return (
-    <Card variant={variant} onPress={onPress} style={styles.card}>
+    <Card
+      variant={variant}
+      onPress={onPress}
+      accessibilityLabel={combinedLabel}
+      style={styles.card}
+    >
       {icon ? (
         <View style={styles.iconWrap}>
           <Ionicons name={icon} size={21} color={colors.primary} />

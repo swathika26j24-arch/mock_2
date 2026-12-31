@@ -38,6 +38,8 @@ export function Button({
   fullWidth = false,
   style,
   textStyle,
+  accessibilityLabel,
+  accessibilityHint,
 }) {
   const sizeConfig = SIZE_STYLES[size] || SIZE_STYLES.md;
   const isDisabled = disabled || loading;
@@ -56,6 +58,10 @@ export function Button({
       activeOpacity={0.82}
       disabled={isDisabled}
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || title}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
       style={[
         styles.base,
         {

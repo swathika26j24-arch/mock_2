@@ -219,6 +219,7 @@ export function SchemesScreen({ navigation, route }) {
             ]}
             accessibilityRole="button"
             accessibilityLabel={t.schemes.filtersButton}
+            accessibilityState={{ expanded: showFilters }}
           >
             <Ionicons
               name="options-outline"

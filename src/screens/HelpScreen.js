@@ -1,6 +1,5 @@
 import {
   Alert,
-  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -19,20 +18,15 @@ import { OFFICIAL_RESOURCES } from '../data';
 import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
 import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
+import { openSafeExternalUrl } from '../utils';
 
 export function HelpScreen({ navigation }) {
   const { language, t } = useTranslation();
   const th = t.help;
 
   async function handleOpenPortal(url) {
-    try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        Alert.alert(th.linkErrorTitle, th.linkErrorMessage);
-      }
-    } catch {
+    const result = await openSafeExternalUrl(url);
+    if (!result.ok) {
       Alert.alert(th.linkErrorTitle, th.linkErrorMessage);
     }
   }

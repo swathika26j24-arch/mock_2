@@ -8,13 +8,23 @@ export function Card({
   style,
   padded = true,
   activeOpacity = 0.78,
+  accessibilityLabel,
+  accessibilityHint,
+  accessibilityRole,
 }) {
   const variantStyle = styles[variant] || styles.elevated;
   const combinedStyle = [styles.base, padded && styles.padded, variantStyle, style];
 
   if (onPress) {
     return (
-      <TouchableOpacity activeOpacity={activeOpacity} onPress={onPress} style={combinedStyle}>
+      <TouchableOpacity
+        activeOpacity={activeOpacity}
+        onPress={onPress}
+        accessibilityRole={accessibilityRole || 'button'}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        style={combinedStyle}
+      >
         {children}
       </TouchableOpacity>
     );

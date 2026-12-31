@@ -1,6 +1,5 @@
 import {
   Alert,
-  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -24,6 +23,7 @@ import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
 import { HISTORY_TYPES } from '../services';
 import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
+import { openSafeExternalUrl } from '../utils';
 
 function getModeLabel(mode, tg) {
   if (mode === 'online') return tg.modeOnline;
@@ -53,14 +53,8 @@ export function ApplicationGuideScreen({ navigation, route }) {
 
   async function handleOpenUrl(url) {
     if (!url) return;
-    try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        Alert.alert(tg.linkErrorTitle, tg.linkErrorMessage);
-      }
-    } catch {
+    const result = await openSafeExternalUrl(url);
+    if (!result.ok) {
       Alert.alert(tg.linkErrorTitle, tg.linkErrorMessage);
     }
   }

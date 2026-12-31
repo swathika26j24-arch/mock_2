@@ -128,15 +128,13 @@ export function EligibilityScreen({ navigation }) {
       (item) => item.status === ELIGIBILITY_STATUS.UNLIKELY
     ).length;
 
+    // Privacy minimization: record only aggregate result counts, never age/income/occupation
     recordHistoryEvent({
       type: HISTORY_TYPES.ELIGIBILITY,
       meta: {
         eligibleCount,
         reviewCount,
         unlikelyCount,
-        age: parsedAge,
-        stateId,
-        occupation,
       },
     });
   }

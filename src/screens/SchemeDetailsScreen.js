@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import {
   Alert,
-  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -22,6 +21,7 @@ import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
 import { HISTORY_TYPES } from '../services';
 import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
+import { openSafeExternalUrl } from '../utils';
 
 function getModeLabel(mode, tDetails) {
   if (mode === 'online') return tDetails.modeOnline;
@@ -54,14 +54,8 @@ export function SchemeDetailsScreen({ navigation, route }) {
 
   async function handleOpenUrl(url) {
     if (!url) return;
-    try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        Alert.alert(td.linkErrorTitle, td.linkErrorMessage);
-      }
-    } catch {
+    const result = await openSafeExternalUrl(url);
+    if (!result.ok) {
       Alert.alert(td.linkErrorTitle, td.linkErrorMessage);
     }
   }

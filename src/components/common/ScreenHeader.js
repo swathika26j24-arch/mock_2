@@ -30,6 +30,8 @@ export function ScreenHeader({
             <TouchableOpacity
               onPress={onBack}
               activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
               style={[styles.backBtn, isGreen && styles.backBtnGreen]}
             >
               <Ionicons
@@ -45,7 +47,10 @@ export function ScreenHeader({
                 {eyebrow}
               </Text>
             ) : null}
-            <Text style={[styles.title, isGreen && styles.titleGreen]}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.title, isGreen && styles.titleGreen]}
+            >
               {title}
             </Text>
           </View>

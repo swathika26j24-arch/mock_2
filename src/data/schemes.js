@@ -33,6 +33,9 @@ const OTHER_SAMPLE_SCHEMES = [
   {
     id: 'ayushman-bharat',
     categoryId: 'healthcare',
+    coverage: 'central',
+    benefitType: 'insurance',
+    applicableStates: ['all'],
     featured: true,
     isSampleData: true,
     dataLabel: 'SAMPLE DATA',
@@ -54,6 +57,9 @@ const OTHER_SAMPLE_SCHEMES = [
   {
     id: 'post-matric-scholarship',
     categoryId: 'education',
+    coverage: 'joint',
+    benefitType: 'scholarship',
+    applicableStates: ['all'],
     featured: true,
     isSampleData: true,
     dataLabel: 'SAMPLE DATA',
@@ -75,6 +81,9 @@ const OTHER_SAMPLE_SCHEMES = [
   {
     id: 'pm-awas-housing',
     categoryId: 'housing',
+    coverage: 'central',
+    benefitType: 'subsidy',
+    applicableStates: ['all'],
     featured: true,
     isSampleData: true,
     dataLabel: 'SAMPLE DATA',
@@ -96,6 +105,9 @@ const OTHER_SAMPLE_SCHEMES = [
   {
     id: 'youth-skill-mission',
     categoryId: 'employment',
+    coverage: 'state',
+    benefitType: 'training',
+    applicableStates: ['tamil-nadu'],
     featured: false,
     isSampleData: true,
     dataLabel: 'SAMPLE DATA',

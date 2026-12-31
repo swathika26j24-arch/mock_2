@@ -26,6 +26,9 @@ export const FARMER_SCHEMES = [
   {
     id: 'pm-kisan',
     categoryId: 'agriculture',
+    coverage: 'central',
+    benefitType: 'income-support',
+    applicableStates: ['all'],
     featured: true,
     isSampleData: true,
     dataLabel: 'SAMPLE DATA',
@@ -160,6 +163,9 @@ export const FARMER_SCHEMES = [
   {
     id: 'pmfby',
     categoryId: 'agriculture',
+    coverage: 'joint',
+    benefitType: 'insurance',
+    applicableStates: ['tamil-nadu', 'karnataka', 'maharashtra', 'andhra-pradesh', 'kerala'],
     featured: true,
     isSampleData: true,
     dataLabel: 'SAMPLE DATA',
@@ -287,6 +293,9 @@ export const FARMER_SCHEMES = [
   {
     id: 'kcc',
     categoryId: 'agriculture',
+    coverage: 'central',
+    benefitType: 'credit',
+    applicableStates: ['all'],
     featured: false,
     isSampleData: true,
     dataLabel: 'SAMPLE DATA',
@@ -400,6 +409,9 @@ export const FARMER_SCHEMES = [
   {
     id: 'soil-health-card',
     categoryId: 'agriculture',
+    coverage: 'joint',
+    benefitType: 'advisory',
+    applicableStates: ['all'],
     featured: false,
     isSampleData: true,
     dataLabel: 'SAMPLE DATA',
@@ -503,6 +515,9 @@ export const FARMER_SCHEMES = [
   {
     id: 'enam',
     categoryId: 'agriculture',
+    coverage: 'central',
+    benefitType: 'market-access',
+    applicableStates: ['tamil-nadu', 'karnataka', 'maharashtra', 'andhra-pradesh'],
     featured: false,
     isSampleData: true,
     dataLabel: 'SAMPLE DATA',
@@ -606,6 +621,9 @@ export const FARMER_SCHEMES = [
   {
     id: 'smam',
     categoryId: 'agriculture',
+    coverage: 'joint',
+    benefitType: 'subsidy',
+    applicableStates: ['all'],
     featured: false,
     isSampleData: true,
     dataLabel: 'SAMPLE DATA',

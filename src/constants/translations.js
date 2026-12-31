@@ -85,6 +85,19 @@ export const TRANSLATIONS = {
       helpTitle: 'Help & Support',
       helpSubtitle: 'FAQs and guidance on using Kisora',
     },
+    schemes: {
+      allCategory: 'All',
+      searchPlaceholder: 'Search schemes, benefits, or category...',
+      resultsSingle: 'scheme',
+      resultsPlural: 'schemes',
+      resetFilters: 'Reset',
+      compareAction: 'Compare',
+      openGuide: 'Open Application Guide',
+      sampleNoticePrefix: 'SAMPLE DATA · Sample verification date:',
+      emptyTitle: 'No schemes found',
+      emptySubtitle: 'Try a different category or clear your search query.',
+      clearFilters: 'Clear Filters',
+    },
     settings: {
       description:
         'Configure app language, notifications, theme preferences, cache management, and privacy controls.',
@@ -169,6 +182,19 @@ export const TRANSLATIONS = {
       historySubtitle: 'சமீபத்தில் பார்த்த திட்டங்கள் மற்றும் சரிபார்ப்புகள்',
       helpTitle: 'உதவி மற்றும் ஆதரவு',
       helpSubtitle: 'அடிக்கடி கேட்கப்படும் கேள்விகள் மற்றும் வழிகாட்டுதல்',
+    },
+    schemes: {
+      allCategory: 'அனைத்தும்',
+      searchPlaceholder: 'திட்டம், பயன் அல்லது வகையைத் தேடுங்கள்...',
+      resultsSingle: 'திட்டம்',
+      resultsPlural: 'திட்டங்கள்',
+      resetFilters: 'மீட்டமை',
+      compareAction: 'ஒப்பிடு',
+      openGuide: 'விண்ணப்ப வழிகாட்டியைத் திற',
+      sampleNoticePrefix: 'மாதிரித் தரவு · மாதிரி சரிபார்ப்புத் தேதி:',
+      emptyTitle: 'திட்டங்கள் எதுவும் கிடைக்கவில்லை',
+      emptySubtitle: 'வேறு வகையைத் தேர்ந்தெடுக்கவும் அல்லது தேடலை நீக்கவும்.',
+      clearFilters: 'வடிகட்டிகளை நீக்கு',
     },
     settings: {
       description:

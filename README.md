@@ -99,3 +99,25 @@ Run on a specific target:
 npm run android
 npm run ios
 ```
+
+## Building the Android APK (Expo & EAS)
+
+App identifiers and Android permissions are configured in `app.json` (`com.kisora.schemesapp`, `versionCode: 1`, least-privilege permissions with camera/location/contacts/storage blocked) and EAS profiles live in `eas.json`.
+
+1. Sign in to Expo and link the project once:
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init
+```
+
+2. Build an installable Android APK:
+
+```bash
+npm run build:android:apk
+```
+
+Other profiles:
+- `npm run build:android:dev` — Development client APK
+- `npm run build:android:prod-apk` — Production-mode direct APK
+- `npm run build:android:aab` — Play Store App Bundle (`.aab`)

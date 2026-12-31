@@ -5,6 +5,7 @@ export { DocumentChecklist } from './DocumentChecklist';
 export { FilterChip } from './FilterChip';
 export { Input } from './Input';
 export { LanguageSelector } from './LanguageSelector';
+export { ReminderCard } from './ReminderCard';
 export { SchemeCard } from './SchemeCard';
 export { ScreenContainer } from './ScreenContainer';
 export { ScreenHeader } from './ScreenHeader';

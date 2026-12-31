@@ -6,6 +6,7 @@ import {
   HISTORY_TYPES,
   MAX_HISTORY_ENTRIES,
   buildHistoryEntry,
+  cancelTaskReminderAsync,
   loadHistory,
   loadSavedSchemes,
   persistHistory,
@@ -17,6 +18,7 @@ const STORAGE_KEYS = {
   LANGUAGE: '@kisora/language',
   ONBOARDED: '@kisora/has_onboarded',
   GUIDE_PROGRESS: '@kisora/guide_progress',
+  REMINDERS: '@kisora/reminders',
 };
 
 const VALID_SCHEME_IDS = SCHEMES.map((scheme) => scheme.id);
@@ -31,17 +33,19 @@ export function AppProvider({ children }) {
   const [savedSchemeIds, setSavedSchemeIds] = useState(DEFAULT_SAVED_SCHEME_IDS);
   const [guideProgress, setGuideProgress] = useState({});
   const [history, setHistory] = useState([]);
+  const [reminders, setReminders] = useState([]);
 
   useEffect(() => {
     let isMounted = true;
 
     async function hydrate() {
       try {
-        const [storedLanguage, storedOnboarded, storedGuide] =
+        const [storedLanguage, storedOnboarded, storedGuide, storedReminders] =
           await AsyncStorage.multiGet([
             STORAGE_KEYS.LANGUAGE,
             STORAGE_KEYS.ONBOARDED,
             STORAGE_KEYS.GUIDE_PROGRESS,
+            STORAGE_KEYS.REMINDERS,
           ]);
         const [restoredSaved, restoredHistory] = await Promise.all([
           loadSavedSchemes(DEFAULT_SAVED_SCHEME_IDS, VALID_SCHEME_IDS),
@@ -66,6 +70,13 @@ export function AppProvider({ children }) {
           const parsedGuide = JSON.parse(storedGuide[1]);
           if (parsedGuide && typeof parsedGuide === 'object') {
             setGuideProgress(parsedGuide);
+          }
+        }
+
+        if (storedReminders?.[1]) {
+          const parsedReminders = JSON.parse(storedReminders[1]);
+          if (Array.isArray(parsedReminders)) {
+            setReminders(parsedReminders);
           }
         }
       } catch {
@@ -334,6 +345,57 @@ export function AppProvider({ children }) {
     persistHistory([]);
   }, []);
 
+  const persistReminders = useCallback((nextReminders) => {
+    AsyncStorage.setItem(
+      STORAGE_KEYS.REMINDERS,
+      JSON.stringify(nextReminders)
+    ).catch(() => {});
+  }, []);
+
+  const addReminder = useCallback(
+    (payload) => {
+      const entry = {
+        id: `rem-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        createdAt: new Date().toISOString(),
+        ...payload,
+      };
+      setReminders((prev) => {
+        const next = [entry, ...prev];
+        persistReminders(next);
+        return next;
+      });
+      return entry;
+    },
+    [persistReminders]
+  );
+
+  const removeReminder = useCallback(
+    (reminderId) => {
+      setReminders((prev) => {
+        const target = prev.find((item) => item.id === reminderId);
+        if (target?.notificationId) {
+          cancelTaskReminderAsync(target.notificationId);
+        }
+        const next = prev.filter((item) => item.id !== reminderId);
+        persistReminders(next);
+        return next;
+      });
+    },
+    [persistReminders]
+  );
+
+  const clearAllReminders = useCallback(() => {
+    setReminders((prev) => {
+      prev.forEach((item) => {
+        if (item.notificationId) {
+          cancelTaskReminderAsync(item.notificationId);
+        }
+      });
+      persistReminders([]);
+      return [];
+    });
+  }, [persistReminders]);
+
   const finishSplash = useCallback(() => {
     setShowSplash(false);
   }, []);
@@ -365,6 +427,10 @@ export function AppProvider({ children }) {
       recordHistoryEvent,
       deleteHistoryItem,
       clearHistory,
+      reminders,
+      addReminder,
+      removeReminder,
+      clearAllReminders,
     }),
     [
       isReady,
@@ -392,6 +458,10 @@ export function AppProvider({ children }) {
       recordHistoryEvent,
       deleteHistoryItem,
       clearHistory,
+      reminders,
+      addReminder,
+      removeReminder,
+      clearAllReminders,
     ]
   );
 

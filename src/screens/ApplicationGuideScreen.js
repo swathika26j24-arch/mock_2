@@ -12,6 +12,7 @@ import {
   Button,
   Card,
   DocumentChecklist,
+  ReminderCard,
   ScreenContainer,
   ScreenHeader,
   SectionHeader,
@@ -39,8 +40,12 @@ export function ApplicationGuideScreen({ navigation, route }) {
     toggleGuideStep,
     resetGuideProgress,
     recordHistoryEvent,
+    reminders,
+    addReminder,
+    removeReminder,
   } = useApp();
   const tg = t.guide;
+  const tr = t.reminders;
 
   const schemeId = route?.params?.schemeId;
   const scheme = schemeId ? getSchemeById(schemeId) : null;
@@ -119,6 +124,14 @@ export function ApplicationGuideScreen({ navigation, route }) {
   const modeLabel = getModeLabel(scheme.applicationMode, tg);
   const title = scheme.title[language] || scheme.title.en;
   const deadline = scheme.deadline?.[language] || scheme.deadline?.en;
+  const schemeReminders = reminders.filter((item) => item.schemeId === scheme.id);
+  const reminderTitle = `${tr.notificationTitlePrefix} ${
+    scheme.shortTitle?.[language] || scheme.shortTitle?.en || title
+  }`;
+  const reminderBody =
+    docSummary.pending > 0
+      ? `${tr.pendingDocsBodyPrefix} ${docSummary.pending} (${title})`
+      : `${title} — ${tr.title}`;
 
   function recordGuideUpdate(nextStatusMap, nextStepsList) {
     const nextDocSummary = summarizeDocumentStatuses(documents, nextStatusMap);
@@ -330,6 +343,20 @@ export function ApplicationGuideScreen({ navigation, route }) {
               <Text style={styles.fallbackText}>{tg.genericStepsNote}</Text>
             )}
           </Card>
+        </View>
+
+        {/* Optional Local Task Reminder */}
+        <View style={styles.section}>
+          <SectionHeader title={tr.sectionTitle} />
+          <ReminderCard
+            schemeId={scheme.id}
+            title={reminderTitle}
+            body={reminderBody}
+            reminders={schemeReminders}
+            labels={tr}
+            onAddReminder={addReminder}
+            onRemoveReminder={removeReminder}
+          />
         </View>
 
         {/* Official Portal & Actions */}

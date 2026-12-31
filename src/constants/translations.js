@@ -262,6 +262,27 @@ export const TRANSLATIONS = {
       genericStepsNote:
         'Detailed step-by-step instructions will be added soon. Check the official portal for application steps.',
     },
+    saved: {
+      eyebrow: 'Bookmarks',
+      title: 'Saved Schemes',
+      subtitle: 'Your bookmarked schemes are stored locally and restored whenever you reopen Kisora.',
+      countSingle: 'scheme saved',
+      countPlural: 'schemes saved',
+      compareSaved: 'Compare Saved',
+      clearAll: 'Clear All',
+      clearConfirmTitle: 'Clear All Bookmarks?',
+      clearConfirmBody: 'Remove all saved schemes from this device?',
+      cancel: 'Cancel',
+      remove: 'Remove',
+      removedPrefix: 'Removed from saved:',
+      undo: 'Undo',
+      openGuide: 'Open Application Guide',
+      emptyTitle: 'No saved schemes yet',
+      emptySubtitle:
+        'Tap the bookmark icon on any scheme in Home, Schemes, or Details to save it here.',
+      browseSchemes: 'Browse Schemes',
+      localStorageNote: 'Saved locally with AsyncStorage · Restored on restart',
+    },
     settings: {
       description:
         'Configure app language, notifications, theme preferences, cache management, and privacy controls.',
@@ -523,6 +544,27 @@ export const TRANSLATIONS = {
         'இந்த வகைக்கான விரிவான ஆவணப் பட்டியல் விரைவில் சேர்க்கப்படும்.',
       genericStepsNote:
         'விரிவான விண்ணப்பப் படிகள் விரைவில் சேர்க்கப்படும்.',
+    },
+    saved: {
+      eyebrow: 'புக்மார்க்குகள்',
+      title: 'சேமித்த திட்டங்கள்',
+      subtitle: 'உங்கள் சேமித்த திட்டங்கள் இச்சாதனத்தில் சேமிக்கப்பட்டு மீண்டும் திறக்கும்போது மீட்டெடுக்கப்படும்.',
+      countSingle: 'திட்டம் சேமிக்கப்பட்டது',
+      countPlural: 'திட்டங்கள் சேமிக்கப்பட்டன',
+      compareSaved: 'சேமித்தவற்றை ஒப்பிடு',
+      clearAll: 'அனைத்தையும் நீக்கு',
+      clearConfirmTitle: 'அனைத்துப் புக்மார்க்குகளையும் நீக்கவா?',
+      clearConfirmBody: 'இச்சாதனத்தில் உள்ள அனைத்துச் சேமித்த திட்டங்களையும் நீக்கவா?',
+      cancel: 'ரத்து',
+      remove: 'நீக்கு',
+      removedPrefix: 'சேமிப்பில் இருந்து நீக்கப்பட்டது:',
+      undo: 'மீட்டெடு',
+      openGuide: 'விண்ணப்ப வழிகாட்டியைத் திற',
+      emptyTitle: 'சேமித்த திட்டங்கள் இல்லை',
+      emptySubtitle:
+        'எந்தவொரு திட்டத்திலும் புக்மார்க் குறியைத் தட்டி இங்கே சேமிக்கலாம்.',
+      browseSchemes: 'திட்டங்களைப் பாருங்கள்',
+      localStorageNote: 'AsyncStorage மூலம் இச்சாதனத்தில் சேமிக்கப்படுகிறது',
     },
     settings: {
       description:

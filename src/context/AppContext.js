@@ -1,14 +1,20 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DOCUMENT_STATUS, DOCUMENT_STATUS_VALUES, LANGUAGES } from '../constants';
-import { DEFAULT_SAVED_SCHEME_IDS } from '../data';
+import { DEFAULT_SAVED_SCHEME_IDS, SCHEMES } from '../data';
+import {
+  loadSavedSchemes,
+  persistSavedSchemes,
+  sanitizeSavedIds,
+} from '../services';
 
 const STORAGE_KEYS = {
   LANGUAGE: '@kisora/language',
   ONBOARDED: '@kisora/has_onboarded',
-  SAVED_SCHEMES: '@kisora/saved_schemes',
   GUIDE_PROGRESS: '@kisora/guide_progress',
 };
+
+const VALID_SCHEME_IDS = SCHEMES.map((scheme) => scheme.id);
 
 const AppContext = createContext(null);
 
@@ -25,13 +31,16 @@ export function AppProvider({ children }) {
 
     async function hydrate() {
       try {
-        const [storedLanguage, storedOnboarded, storedSaved, storedGuide] =
+        const [storedLanguage, storedOnboarded, storedGuide] =
           await AsyncStorage.multiGet([
             STORAGE_KEYS.LANGUAGE,
             STORAGE_KEYS.ONBOARDED,
-            STORAGE_KEYS.SAVED_SCHEMES,
             STORAGE_KEYS.GUIDE_PROGRESS,
           ]);
+        const restoredSaved = await loadSavedSchemes(
+          DEFAULT_SAVED_SCHEME_IDS,
+          VALID_SCHEME_IDS
+        );
 
         if (!isMounted) return;
 
@@ -44,12 +53,7 @@ export function AppProvider({ children }) {
           setHasOnboarded(true);
         }
 
-        if (storedSaved?.[1]) {
-          const parsed = JSON.parse(storedSaved[1]);
-          if (Array.isArray(parsed)) {
-            setSavedSchemeIds(parsed);
-          }
-        }
+        setSavedSchemeIds(restoredSaved);
 
         if (storedGuide?.[1]) {
           const parsedGuide = JSON.parse(storedGuide[1]);
@@ -101,17 +105,40 @@ export function AppProvider({ children }) {
     }
   }, []);
 
+  const saveScheme = useCallback((schemeId) => {
+    if (!schemeId || !VALID_SCHEME_IDS.includes(schemeId)) return;
+    setSavedSchemeIds((prev) => {
+      if (prev.includes(schemeId)) return prev;
+      const next = sanitizeSavedIds([schemeId, ...prev], VALID_SCHEME_IDS);
+      persistSavedSchemes(next);
+      return next;
+    });
+  }, []);
+
+  const removeSavedScheme = useCallback((schemeId) => {
+    if (!schemeId) return;
+    setSavedSchemeIds((prev) => {
+      if (!prev.includes(schemeId)) return prev;
+      const next = prev.filter((id) => id !== schemeId);
+      persistSavedSchemes(next);
+      return next;
+    });
+  }, []);
+
   const toggleSavedScheme = useCallback((schemeId) => {
+    if (!schemeId || !VALID_SCHEME_IDS.includes(schemeId)) return;
     setSavedSchemeIds((prev) => {
       const next = prev.includes(schemeId)
         ? prev.filter((id) => id !== schemeId)
         : [schemeId, ...prev];
-
-      AsyncStorage.setItem(STORAGE_KEYS.SAVED_SCHEMES, JSON.stringify(next)).catch(
-        () => {}
-      );
+      persistSavedSchemes(next);
       return next;
     });
+  }, []);
+
+  const clearSavedSchemes = useCallback(() => {
+    setSavedSchemeIds([]);
+    persistSavedSchemes([]);
   }, []);
 
   const isSchemeSaved = useCallback(
@@ -268,7 +295,10 @@ export function AppProvider({ children }) {
       completeOnboarding,
       resetOnboarding,
       savedSchemeIds,
+      saveScheme,
+      removeSavedScheme,
       toggleSavedScheme,
+      clearSavedSchemes,
       isSchemeSaved,
       guideProgress,
       getGuideProgress,
@@ -288,7 +318,10 @@ export function AppProvider({ children }) {
       completeOnboarding,
       resetOnboarding,
       savedSchemeIds,
+      saveScheme,
+      removeSavedScheme,
       toggleSavedScheme,
+      clearSavedSchemes,
       isSchemeSaved,
       guideProgress,
       getGuideProgress,

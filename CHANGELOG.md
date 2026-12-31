@@ -1,49 +1,25 @@
-# Changelog
+# Changelog — Kisora
 
-All notable commit-by-commit progressions for this project are documented in this file (most recent first).
+All notable milestones in the development of **Kisora** (React Native · Expo SDK 58 · JavaScript).
 
----
+## [1.0.0] — 2026-12-31
 
-## [a2b4a70] - 2026-12-10 23:51:22 IST
+### Added
+- **Project Setup & Theme:** Expo SDK 58 blank JavaScript template with a reusable green (`#1B6B4A`), white (`#FFFFFF`), and cream (`#F8F4EC`) theme system (`src/theme/`) and 14 reusable UI components (`src/components/common/`).
+- **15-Screen Navigation:** `Splash`, `Onboarding`, 5-tab `MainTabNavigator` (`Home`, `Schemes`, `Eligibility`, `SavedSchemes`, `Profile`), and 8 native-stack routes (`SchemeDetails`, `Compare`, `ApplicationGuide`, `History`, `Settings`, `Help`, `Faqs`, `About`).
+- **Bilingual English & Tamil Localization:** Modular JS dictionaries (`en.js`, `ta.js`, **376 keys each**) with `useTranslation` hook and local persistence (`@kisora/language`).
+- **Sample Schemes Dataset:** 6 structured farmer schemes (`PM-KISAN`, `PMFBY`, `KCC`, `Soil Health Card`, `e-NAM`, `SMAM`) plus 4 welfare schemes across 5 categories, all clearly labeled `SAMPLE DATA` with sample verification date (`2026-12-31`).
+- **Search & Multi-Dimension Filters:** `FlatList` directory supporting live EN/TA search and filters for **Category**, **State**, **Benefit Type**, and **Government Coverage** with active tags, clear button, and empty state.
+- **Scheme Details & Official References:** Full breakdown of benefits, eligibility, mandatory/optional documents, steps, verification status, source banner, and validated `.gov.in`/`.nic.in` HTTPS links.
+- **Eligibility Checker:** Scheme-specific indicative rules returning `potentially-eligible`, `needs-review`, or `unlikely` with clear non-guarantee disclaimers.
+- **Side-by-Side Comparison:** Matrix comparing up to **4 schemes** across category/coverage, benefits, eligibility, documents, and application procedure.
+- **Application Guide & Document Checklists:** Per-scheme `Prepared` / `Pending` / `Not Applicable` document statuses, numbered step checkboxes, and local progress persistence (`@kisora/guide_progress`).
+- **Saved Schemes & Decision History:** `AsyncStorage` bookmarks with undo and restart restoration (`@kisora/saved_schemes`), plus a 60-entry activity log (`@kisora/decision_history`) with aggregate-only eligibility records and deletion.
+- **Optional Local Reminders:** `expo-notifications` (`~58.1.12`) with on-demand permission flow (`granted` / `denied` / `blocked` / `unavailable`), Android channel `kisora-reminders`, and settings controls.
+- **Offline Caching & Source Distinction:** `offlineCacheService` snapshots bundled schemes under `@kisora/schemes_cache`, shows `Bundled Data` vs `Cached Locally`, and supports manual refresh.
+- **Security, Privacy & Accessibility:** `urlValidator.js` enforces HTTPS gov domains, `api.js` enforces HTTPS (loopback allowed in dev), `app.json` blocks 7 unused sensitive Android permissions, and shared UI primitives carry explicit screen-reader roles/labels/states.
+- **Documentation & Automated Tests:** Complete 22-section `README.md`, synced `ARCHITECTURE.md`, 4 guides under `docs/`, and runnable `node:test` suites under `tests/`.
 
-- **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
-- **Old Commit Hash**: `a46535e`
-- **New Commit Hash**: `a2b4a70`
-- **Timestamp (IST)**: `2026-12-10 23:51:22 IST`
-- **Commit Message**: `chore(template): single-copy agent layout and 5-step build prompt`
-
-### Progression Summary
-Removed the duplicate root .agents/, keylogger/ and .opencode/commands copies so setup/ is the single home for the agent.
-Added a root opencode.json that registers the nested skill, loads setup/AGENTS.md and defines /commit from setup/COMMIT_COMMAND.md.
-Renamed the app folder SRC/ to Source-Code/ and rewrote PROMPT.md as a five-step build plan with commit checkpoints, screenshots, APK and AAB output.
-Deleted the 53.63 MB apk/app-release.apk artifact and repointed setup docs, SKILL.md and update_changelog.py to setup/ paths.
-
-### Keylogger Report
-setup/keylogger/Windows/logs/2026-12-10__22-20-26.log (6.8 KB) covers this session in VS Code on application-02.
-It records the OpenCode chat asking which files matter, the request to stop duplicating the agent, and the SRC to Source-Code rename.
-It also shows edits to PROMPT.md, README.md and COMMIT_COMMAND.md, plus typing /commit.
-A newer log, 2026-12-10__23-00-00.log, is empty, and no root keylogger/ logs exist because that folder was removed.
-
----
-
-## [a46535e] - 2026-12-10 22:34:40 IST
-
-- **Progression**: `None (Initial Commit)` --> `a46535e`
-- **Old Commit Hash**: `None (Initial Commit)`
-- **New Commit Hash**: `a46535e`
-- **Timestamp (IST)**: `2026-12-10 22:34:40 IST`
-- **Commit Message**: `first commit on the opencode`
-
-### Progression Summary
-Added the commit-progression-changelog-builder skill and the /commit slash command.
-Documented the mandatory two-commit changelog workflow in AGENTS.md and PROMPT.md.
-Promoted the keylogger to keylogger/ with logs/.gitkeep tracked and binaries/logs ignored.
-Captured the initial project template (docs, assets, APK) in the repository's first commit.
-
-### Keylogger Report
-keylogger/Windows/logs/ contains only .gitkeep; no promoted-keylogger .log exists for this session.
-The active keylogger is klog_main.exe (pid 11636) running from setup/keylogger/Windows/, writing to setup logs.
-Its newest log, 2026-12-10__22-20-26.log, records the VS Code edits and git add/commit typing behind this commit.
-No root-path keylog matched this commit; start the promoted keylogger/Windows copy to populate that folder.
-
----
+### Android Build
+- Linked to EAS project `fde6ee4c-15d6-4ea1-9ae1-f0844dbf8ad2` (`@swathika_m/kisora`, package `com.kisora.schemesapp`).
+- Completed EAS `preview` APK build `54f703db-4005-401a-a3ec-c77f49ea37d7` (downloaded locally as `Kisora.apk`, `80,528,082` bytes).

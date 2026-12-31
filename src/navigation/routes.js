@@ -1,0 +1,18 @@
+export const ROUTES = {
+  SPLASH: 'Splash',
+  ONBOARDING: 'Onboarding',
+  MAIN_TABS: 'MainTabs',
+  HOME: 'Home',
+  SCHEMES: 'Schemes',
+  ELIGIBILITY: 'Eligibility',
+  SAVED_SCHEMES: 'SavedSchemes',
+  PROFILE: 'Profile',
+  SCHEME_DETAILS: 'SchemeDetails',
+  COMPARE: 'Compare',
+  APPLICATION_GUIDE: 'ApplicationGuide',
+  HISTORY: 'History',
+  SETTINGS: 'Settings',
+  HELP: 'Help',
+  FAQS: 'Faqs',
+  ABOUT: 'About',
+};

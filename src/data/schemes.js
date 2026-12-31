@@ -1,3 +1,5 @@
+import { FARMER_SCHEMES } from './farmerSchemes';
+
 export const SCHEME_CATEGORIES = [
   {
     id: 'education',
@@ -26,28 +28,16 @@ export const SCHEME_CATEGORIES = [
   },
 ];
 
-export const SCHEMES = [
-  {
-    id: 'pm-kisan',
-    categoryId: 'agriculture',
-    featured: true,
-    documentsCount: 3,
-    level: { en: 'Central', ta: 'மத்திய அரசு' },
-    title: {
-      en: 'PM-KISAN Income Support',
-      ta: 'பிஎம்-கிசான் வருமான உதவி',
-    },
-    summary: {
-      en: 'Direct annual financial assistance for eligible landholding farming families.',
-      ta: 'தகுதியுள்ள விவசாயக் குடும்பங்களுக்கு நேரடி ஆண்டு நிதியுதவி.',
-    },
-    benefit: { en: '₹6,000 / year', ta: '₹6,000 / ஆண்டு' },
-    deadline: { en: 'Open all year', ta: 'ஆண்டு முழுவதும்' },
-  },
+// Additional non-farmer sample schemes kept alongside FARMER_SCHEMES
+const OTHER_SAMPLE_SCHEMES = [
   {
     id: 'ayushman-bharat',
     categoryId: 'healthcare',
     featured: true,
+    isSampleData: true,
+    dataLabel: 'SAMPLE DATA',
+    verificationStatus: 'sample-unverified',
+    verificationDate: '2026-12-31',
     documentsCount: 3,
     level: { en: 'Central', ta: 'மத்திய அரசு' },
     title: {
@@ -65,6 +55,10 @@ export const SCHEMES = [
     id: 'post-matric-scholarship',
     categoryId: 'education',
     featured: true,
+    isSampleData: true,
+    dataLabel: 'SAMPLE DATA',
+    verificationStatus: 'sample-unverified',
+    verificationDate: '2026-12-31',
     documentsCount: 5,
     level: { en: 'State & Central', ta: 'மாநில & மத்திய' },
     title: {
@@ -82,6 +76,10 @@ export const SCHEMES = [
     id: 'pm-awas-housing',
     categoryId: 'housing',
     featured: true,
+    isSampleData: true,
+    dataLabel: 'SAMPLE DATA',
+    verificationStatus: 'sample-unverified',
+    verificationDate: '2026-12-31',
     documentsCount: 4,
     level: { en: 'Central', ta: 'மத்திய அரசு' },
     title: {
@@ -99,6 +97,10 @@ export const SCHEMES = [
     id: 'youth-skill-mission',
     categoryId: 'employment',
     featured: false,
+    isSampleData: true,
+    dataLabel: 'SAMPLE DATA',
+    verificationStatus: 'sample-unverified',
+    verificationDate: '2026-12-31',
     documentsCount: 3,
     level: { en: 'State', ta: 'மாநில அரசு' },
     title: {
@@ -113,6 +115,8 @@ export const SCHEMES = [
     deadline: { en: 'Rolling batches', ta: 'தொடர் அணிகள்' },
   },
 ];
+
+export const SCHEMES = [...FARMER_SCHEMES, ...OTHER_SAMPLE_SCHEMES];
 
 export const DEFAULT_SAVED_SCHEME_IDS = ['pm-kisan', 'post-matric-scholarship'];
 

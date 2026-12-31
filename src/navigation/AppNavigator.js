@@ -1,7 +1,15 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { HomeScreen } from '../screens';
-import { colors } from '../theme';
+import {
+  ApplicationGuideScreen,
+  CompareScreen,
+  HelpScreen,
+  HistoryScreen,
+  SchemeDetailsScreen,
+  SettingsScreen,
+} from '../screens';
+import { colors, fontWeight } from '../theme';
+import { MainTabNavigator } from './MainTabNavigator';
 import { ROUTES } from './routes';
 
 const Stack = createNativeStackNavigator();
@@ -10,17 +18,49 @@ export function AppNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName={ROUTES.HOME}
+        initialRouteName={ROUTES.MAIN_TABS}
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.textPrimary,
+          headerTitleStyle: { fontWeight: fontWeight.semibold },
           contentStyle: { backgroundColor: colors.background },
+          headerBackTitleVisible: false,
         }}
       >
         <Stack.Screen
-          name={ROUTES.HOME}
-          component={HomeScreen}
-          options={{ title: 'Kisora', headerShown: false }}
+          name={ROUTES.MAIN_TABS}
+          component={MainTabNavigator}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={ROUTES.SCHEME_DETAILS}
+          component={SchemeDetailsScreen}
+          options={{ title: 'Scheme Details' }}
+        />
+        <Stack.Screen
+          name={ROUTES.COMPARE}
+          component={CompareScreen}
+          options={{ title: 'Compare Schemes' }}
+        />
+        <Stack.Screen
+          name={ROUTES.APPLICATION_GUIDE}
+          component={ApplicationGuideScreen}
+          options={{ title: 'Application Guide' }}
+        />
+        <Stack.Screen
+          name={ROUTES.HISTORY}
+          component={HistoryScreen}
+          options={{ title: 'History' }}
+        />
+        <Stack.Screen
+          name={ROUTES.SETTINGS}
+          component={SettingsScreen}
+          options={{ title: 'Settings' }}
+        />
+        <Stack.Screen
+          name={ROUTES.HELP}
+          component={HelpScreen}
+          options={{ title: 'Help & Support' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

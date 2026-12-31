@@ -41,7 +41,7 @@ export function AppNavigator() {
             color: colors.textPrimary,
           },
           contentStyle: { backgroundColor: colors.background },
-          headerBackTitleVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
         }}
       >
         {!hasOnboarded ? (

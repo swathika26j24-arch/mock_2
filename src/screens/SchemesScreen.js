@@ -26,7 +26,6 @@ import {
   getAllCategories,
   getAllSchemes,
   getCategoryById,
-  getDatasetMeta,
   getFilterOptions,
 } from '../services';
 import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
@@ -39,7 +38,6 @@ const {
 } = getFilterOptions();
 const SCHEME_CATEGORIES = getAllCategories();
 const SCHEMES = getAllSchemes();
-const FARMER_SCHEMES_DATASET_META = getDatasetMeta();
 
 function findFilterLabel(list, id, language) {
   const match = list.find((item) => item.id === id);

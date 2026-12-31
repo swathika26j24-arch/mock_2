@@ -143,7 +143,7 @@ export function EligibilityScreen({ navigation }) {
 
   function handleReset() {
     setAge('');
-    setStateId('tamil-nadu');
+    setStateId(selectedState || 'tamil-nadu');
     setOccupation('farmer');
     setHasLand(true);
     setAnnualIncome('');

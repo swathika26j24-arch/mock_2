@@ -1,21 +1,22 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fontSize, fontWeight, radius, spacing } from '../../theme';
+import { Card } from './Card';
 
-export function ScreenLinkCard({ title, subtitle, icon, onPress }) {
+export function ScreenLinkCard({ title, subtitle, icon, onPress, variant = 'elevated' }) {
   return (
-    <TouchableOpacity activeOpacity={0.75} onPress={onPress} style={styles.card}>
+    <Card variant={variant} onPress={onPress} style={styles.card}>
       {icon ? (
         <View style={styles.iconWrap}>
-          <Ionicons name={icon} size={22} color={colors.primary} />
+          <Ionicons name={icon} size={21} color={colors.primary} />
         </View>
       ) : null}
       <View style={styles.content}>
         <Text style={styles.title}>{title}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
-      <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-    </TouchableOpacity>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+    </Card>
   );
 }
 
@@ -23,17 +24,12 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: spacing.md,
     gap: spacing.md,
   },
   iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
+    width: 42,
+    height: 42,
+    borderRadius: radius.md,
     backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
@@ -50,5 +46,6 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: fontSize.sm,
     color: colors.textSecondary,
+    lineHeight: 19,
   },
 });

@@ -8,7 +8,7 @@ import {
   SchemeDetailsScreen,
   SettingsScreen,
 } from '../screens';
-import { colors, fontWeight } from '../theme';
+import { colors, fontSize, fontWeight } from '../theme';
 import { MainTabNavigator } from './MainTabNavigator';
 import { ROUTES } from './routes';
 
@@ -20,9 +20,14 @@ export function AppNavigator() {
       <Stack.Navigator
         initialRouteName={ROUTES.MAIN_TABS}
         screenOptions={{
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.textPrimary,
-          headerTitleStyle: { fontWeight: fontWeight.semibold },
+          headerStyle: { backgroundColor: colors.white },
+          headerShadowVisible: false,
+          headerTintColor: colors.primary,
+          headerTitleStyle: {
+            fontWeight: fontWeight.bold,
+            fontSize: fontSize.lg,
+            color: colors.textPrimary,
+          },
           contentStyle: { backgroundColor: colors.background },
           headerBackTitleVisible: false,
         }}

@@ -8,8 +8,18 @@ export const spacing = {
 };
 
 export const radius = {
-  sm: 6,
-  md: 10,
+  sm: 8,
+  md: 12,
   lg: 16,
+  xl: 20,
   full: 9999,
+};
+
+export const layout = {
+  screenPadding: spacing.md,
+  cardPadding: spacing.md,
+  sectionGap: 20,
+  itemGap: 12,
+  inputHeight: 48,
+  buttonHeight: 48,
 };

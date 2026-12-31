@@ -26,14 +26,25 @@ export function MainTabNavigator() {
       initialRouteName={ROUTES.HOME}
       screenOptions={({ route }) => ({
         headerShown: true,
-        headerStyle: { backgroundColor: colors.background },
+        headerStyle: {
+          backgroundColor: colors.white,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.border,
+          elevation: 0,
+          shadowOpacity: 0,
+        },
         headerTintColor: colors.textPrimary,
-        headerTitleStyle: { fontWeight: fontWeight.semibold },
+        headerTitleStyle: {
+          fontWeight: fontWeight.bold,
+          fontSize: fontSize.lg,
+          color: colors.textPrimary,
+        },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
-          backgroundColor: colors.background,
+          backgroundColor: colors.white,
           borderTopColor: colors.border,
+          borderTopWidth: 1,
         },
         tabBarLabelStyle: {
           fontSize: fontSize.xs,

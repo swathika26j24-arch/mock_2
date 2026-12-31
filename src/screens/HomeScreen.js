@@ -9,12 +9,13 @@ import {
   ScreenLinkCard,
   SectionHeader,
 } from '../components';
-import { APP_CONFIG } from '../constants';
+import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
 import { layout, spacing } from '../theme';
 
 export function HomeScreen({ navigation }) {
   const [searchQuery, setSearchQuery] = useState('');
+  const { t } = useTranslation();
 
   return (
     <ScreenContainer>
@@ -24,14 +25,14 @@ export function HomeScreen({ navigation }) {
       >
         <ScreenHeader
           variant="green"
-          eyebrow="Welcome to"
-          title={APP_CONFIG.name}
-          subtitle="Discover schemes, verify eligibility, compare benefits, and follow step-by-step application guides."
+          eyebrow={t.home.eyebrow}
+          title={t.appName}
+          subtitle={t.home.subtitle}
         />
 
         <Card variant="elevated" style={styles.searchCard}>
           <Input
-            placeholder="Search schemes by name or category..."
+            placeholder={t.home.searchPlaceholder}
             value={searchQuery}
             onChangeText={setSearchQuery}
             leftIcon="search-outline"
@@ -44,13 +45,13 @@ export function HomeScreen({ navigation }) {
           />
           <View style={styles.ctaRow}>
             <Button
-              title="Check Eligibility"
+              title={t.home.checkEligibility}
               leftIcon="checkmark-circle-outline"
               style={styles.ctaBtn}
               onPress={() => navigation.navigate(ROUTES.ELIGIBILITY)}
             />
             <Button
-              title="Compare"
+              title={t.home.compare}
               variant="secondary"
               leftIcon="git-compare-outline"
               style={styles.ctaBtn}
@@ -61,33 +62,33 @@ export function HomeScreen({ navigation }) {
 
         <View style={styles.section}>
           <SectionHeader
-            title="Quick Actions"
-            actionLabel="All schemes"
+            title={t.home.quickActions}
+            actionLabel={t.home.allSchemes}
             onAction={() => navigation.navigate(ROUTES.SCHEMES)}
           />
           <View style={styles.list}>
             <ScreenLinkCard
               icon="list-outline"
-              title="Browse Schemes"
-              subtitle="Explore available welfare & support schemes"
+              title={t.home.browseTitle}
+              subtitle={t.home.browseSubtitle}
               onPress={() => navigation.navigate(ROUTES.SCHEMES)}
             />
             <ScreenLinkCard
               icon="bookmark-outline"
-              title="Saved Schemes"
-              subtitle="Quick access to bookmarked schemes"
+              title={t.home.savedTitle}
+              subtitle={t.home.savedSubtitle}
               onPress={() => navigation.navigate(ROUTES.SAVED_SCHEMES)}
             />
             <ScreenLinkCard
               icon="time-outline"
-              title="History"
-              subtitle="Review recently viewed schemes and checks"
+              title={t.home.historyTitle}
+              subtitle={t.home.historySubtitle}
               onPress={() => navigation.navigate(ROUTES.HISTORY)}
             />
             <ScreenLinkCard
               icon="help-circle-outline"
-              title="Help & Support"
-              subtitle="FAQs and guidance on using Kisora"
+              title={t.home.helpTitle}
+              subtitle={t.home.helpSubtitle}
               onPress={() => navigation.navigate(ROUTES.HELP)}
             />
           </View>

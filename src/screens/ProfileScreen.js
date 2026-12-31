@@ -1,36 +1,75 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ScreenContainer, ScreenLinkCard } from '../components';
+import {
+  Card,
+  LanguageSelector,
+  ScreenContainer,
+  ScreenHeader,
+  ScreenLinkCard,
+  SectionHeader,
+} from '../components';
+import { useApp } from '../context';
+import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
-import { colors, fontSize, fontWeight, spacing } from '../theme';
+import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
 
 export function ProfileScreen({ navigation }) {
+  const { savedSchemeIds, history } = useApp();
+  const { language, setLanguage, t } = useTranslation();
+  const tp = t.profile;
+
   return (
     <ScreenContainer>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.description}>
-          Manage your personal details used to pre-fill eligibility checks, and
-          access account utilities below.
-        </Text>
-        <Text style={styles.sectionTitle}>More</Text>
-        <View style={styles.list}>
-          <ScreenLinkCard
-            icon="time-outline"
-            title="History"
-            subtitle="Viewed schemes and past eligibility checks"
-            onPress={() => navigation.navigate(ROUTES.HISTORY)}
-          />
-          <ScreenLinkCard
-            icon="settings-outline"
-            title="Settings"
-            subtitle="Language, notifications, and privacy preferences"
-            onPress={() => navigation.navigate(ROUTES.SETTINGS)}
-          />
-          <ScreenLinkCard
-            icon="help-circle-outline"
-            title="Help & Support"
-            subtitle="FAQs, glossary, and contact options"
-            onPress={() => navigation.navigate(ROUTES.HELP)}
-          />
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <ScreenHeader
+          variant="surface"
+          eyebrow={tp.eyebrow}
+          title={tp.title}
+          subtitle={tp.subtitle}
+        />
+
+        <View style={styles.statsRow}>
+          <Card variant="accent" style={styles.statCard}>
+            <Text style={styles.statValue}>{savedSchemeIds.length}</Text>
+            <Text style={styles.statLabel}>{tp.savedStat}</Text>
+          </Card>
+          <Card variant="cream" style={styles.statCard}>
+            <Text style={styles.statValue}>{history.length}</Text>
+            <Text style={styles.statLabel}>{tp.historyStat}</Text>
+          </Card>
+        </View>
+
+        <View style={styles.section}>
+          <SectionHeader title={tp.languageStat} />
+          <Card variant="elevated">
+            <LanguageSelector value={language} onChange={setLanguage} />
+          </Card>
+        </View>
+
+        <View style={styles.section}>
+          <SectionHeader title={tp.moreTitle} />
+          <View style={styles.list}>
+            <ScreenLinkCard
+              icon="time-outline"
+              title={tp.historyTitle}
+              subtitle={tp.historySubtitle}
+              onPress={() => navigation.navigate(ROUTES.HISTORY)}
+            />
+            <ScreenLinkCard
+              icon="settings-outline"
+              title={tp.settingsTitle}
+              subtitle={tp.settingsSubtitle}
+              onPress={() => navigation.navigate(ROUTES.SETTINGS)}
+            />
+            <ScreenLinkCard
+              icon="help-circle-outline"
+              title={tp.helpTitle}
+              subtitle={tp.helpSubtitle}
+              onPress={() => navigation.navigate(ROUTES.HELP)}
+            />
+          </View>
         </View>
       </ScrollView>
     </ScreenContainer>
@@ -39,22 +78,35 @@ export function ProfileScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   content: {
-    paddingVertical: spacing.lg,
-    gap: spacing.md,
+    paddingVertical: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: layout.sectionGap,
   },
-  description: {
-    fontSize: fontSize.md,
-    color: colors.textSecondary,
-    lineHeight: 22,
+  statsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
-  sectionTitle: {
-    fontSize: fontSize.sm,
+  statCard: {
+    flex: 1,
+    alignItems: 'center',
+    borderRadius: radius.lg,
+    gap: 2,
+  },
+  statValue: {
+    fontSize: fontSize.xxl,
+    fontWeight: fontWeight.bold,
+    color: colors.primaryDark,
+  },
+  statLabel: {
+    fontSize: fontSize.xs,
     fontWeight: fontWeight.semibold,
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  section: {
+    gap: layout.itemGap,
   },
   list: {
-    gap: spacing.sm,
+    gap: layout.itemGap,
   },
 });

@@ -1,6 +1,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useApp } from '../context';
+import { useTranslation } from '../hooks';
 import {
   ApplicationGuideScreen,
   CompareScreen,
@@ -19,6 +20,7 @@ const Stack = createNativeStackNavigator();
 
 export function AppNavigator() {
   const { showSplash, hasOnboarded } = useApp();
+  const { t } = useTranslation();
 
   if (showSplash) {
     return <SplashScreen />;
@@ -56,32 +58,32 @@ export function AppNavigator() {
             <Stack.Screen
               name={ROUTES.SCHEME_DETAILS}
               component={SchemeDetailsScreen}
-              options={{ title: 'Scheme Details' }}
+              options={{ title: t.nav.detailsHeader }}
             />
             <Stack.Screen
               name={ROUTES.COMPARE}
               component={CompareScreen}
-              options={{ title: 'Compare Schemes' }}
+              options={{ title: t.nav.compareHeader }}
             />
             <Stack.Screen
               name={ROUTES.APPLICATION_GUIDE}
               component={ApplicationGuideScreen}
-              options={{ title: 'Application Guide' }}
+              options={{ title: t.nav.guideHeader }}
             />
             <Stack.Screen
               name={ROUTES.HISTORY}
               component={HistoryScreen}
-              options={{ title: 'History' }}
+              options={{ title: t.nav.historyHeader }}
             />
             <Stack.Screen
               name={ROUTES.SETTINGS}
               component={SettingsScreen}
-              options={{ title: 'Settings' }}
+              options={{ title: t.nav.settingsHeader }}
             />
             <Stack.Screen
               name={ROUTES.HELP}
               component={HelpScreen}
-              options={{ title: 'Help & Support' }}
+              options={{ title: t.nav.helpHeader }}
             />
           </>
         )}

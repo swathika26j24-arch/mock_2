@@ -1,5 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from '../hooks';
 import {
   EligibilityScreen,
   HomeScreen,
@@ -21,6 +22,8 @@ const TAB_ICONS = {
 };
 
 export function MainTabNavigator() {
+  const { t } = useTranslation();
+
   return (
     <Tab.Navigator
       initialRouteName={ROUTES.HOME}
@@ -60,27 +63,30 @@ export function MainTabNavigator() {
       <Tab.Screen
         name={ROUTES.HOME}
         component={HomeScreen}
-        options={{ title: 'Kisora', tabBarLabel: 'Home' }}
+        options={{ title: t.nav.homeHeader, tabBarLabel: t.nav.homeTab }}
       />
       <Tab.Screen
         name={ROUTES.SCHEMES}
         component={SchemesScreen}
-        options={{ title: 'Schemes', tabBarLabel: 'Schemes' }}
+        options={{ title: t.nav.schemesHeader, tabBarLabel: t.nav.schemesTab }}
       />
       <Tab.Screen
         name={ROUTES.ELIGIBILITY}
         component={EligibilityScreen}
-        options={{ title: 'Eligibility', tabBarLabel: 'Eligibility' }}
+        options={{
+          title: t.nav.eligibilityHeader,
+          tabBarLabel: t.nav.eligibilityTab,
+        }}
       />
       <Tab.Screen
         name={ROUTES.SAVED_SCHEMES}
         component={SavedSchemesScreen}
-        options={{ title: 'Saved Schemes', tabBarLabel: 'Saved' }}
+        options={{ title: t.nav.savedHeader, tabBarLabel: t.nav.savedTab }}
       />
       <Tab.Screen
         name={ROUTES.PROFILE}
         component={ProfileScreen}
-        options={{ title: 'Profile', tabBarLabel: 'Profile' }}
+        options={{ title: t.nav.profileHeader, tabBarLabel: t.nav.profileTab }}
       />
     </Tab.Navigator>
   );

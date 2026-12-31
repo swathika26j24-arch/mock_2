@@ -1,63 +1,76 @@
-# Kisora — App Architecture & Navigation Plan
+# Kisora — Architecture & Navigation Overview
 
-> **Stack:** React Native · Expo (SDK 58) · JavaScript (no TypeScript, no Flutter/Dart, no web-only React)
+> **Stack:** React Native (`0.88.2`) · Expo (`SDK 58`) · JavaScript (ES Modules — no TypeScript, no Flutter/Dart)
 > **Navigation:** React Navigation v7 (`@react-navigation/native-stack` + `@react-navigation/bottom-tabs`)
+> **Persistence:** `@react-native-async-storage/async-storage` (`2.2.0`) · **Local Reminders:** `expo-notifications` (`~58.1.12`)
 
 ---
 
-## 1. High-Level Architecture
+## 1. High-Level Layered Architecture
 
-Kisora follows a clean, layered, mobile-first JavaScript architecture with strict separation between navigation, UI screens, reusable components, shared state, domain services, and design tokens.
+Kisora separates navigation, screens, reusable UI primitives, hydrated context state, modular domain services, static sample datasets, constants, theme tokens, and pure utilities.
 
 ```mermaid
 flowchart TD
-  App["App.js (Root Providers)"] --> Nav["src/navigation (AppNavigator + MainTabNavigator)"]
-  Nav --> Screens["src/screens (11 App Screens)"]
-  Screens --> Components["src/components (Shared UI Components)"]
-  Screens --> Context["src/context (AppContext / Future Domain Contexts)"]
-  Screens --> Hooks["src/hooks (Custom React Native Hooks)"]
-  Context --> Services["src/services (API, Storage, Scheme Engine)"]
-  Screens --> Constants["src/constants (Routes, Config)"]
-  Components --> Theme["src/theme (Colors, Spacing, Typography)"]
-  Services --> Utils["src/utils (Formatters, Eligibility Rules)"]
+  Entry["index.js / App.js (SafeAreaProvider + AppProvider + Notification Handler)"] --> Nav["src/navigation (AppNavigator + MainTabNavigator)"]
+  Nav --> Screens["src/screens (15 Screens)"]
+  Screens --> Components["src/components/common (13 Shared UI Components)"]
+  Screens --> Context["src/context/AppContext.js (Hydrated Global State)"]
+  Screens --> Hooks["src/hooks/useTranslation.js (EN/TA Localization)"]
+  Screens --> Services["src/services (10 Modular Service Modules)"]
+  Context --> Services
+  Services --> Data["src/data (Sample Schemes, Filters, Official Portals)"]
+  Services --> Storage["AsyncStorage (@kisora/* keys)"]
+  Services --> Notif["expo-notifications (On-Demand Permission)"]
+  Screens --> Utils["src/utils (eligibilityEngine, urlValidator)"]
+  Components --> Theme["src/theme (colors, spacing, typography, shadows)"]
 ```
 
 ### Layer Responsibilities
 
-| Directory | Responsibility |
-| --- | --- |
-| `src/navigation/` | Route constants (`routes.js`), bottom tab navigator (`MainTabNavigator.js`), and root native stack navigator (`AppNavigator.js`). |
-| `src/screens/` | Screen-level containers for all 11 routes (keep business logic delegated to hooks/services). |
-| `src/components/` | Pure, reusable mobile UI primitives (`ScreenContainer`, `Button`, `ScreenLinkCard`, future scheme cards/filters/badges). |
-| `src/context/` | Global state providers (app readiness now; planned: `SchemesContext`, `SavedContext`, `ProfileContext`, `HistoryContext`, `SettingsContext`). |
-| `src/hooks/` | Reusable hooks for search, filtering, eligibility matching, bookmarks, and navigation helpers. |
-| `src/services/` | API client (`api.js`) and future local persistence (`AsyncStorage`), offline cache, and scheme data providers. |
-| `src/constants/` | App config (`config.js`) and static domain constants. |
-| `src/theme/` | Centralized design tokens (`colors.js`, `spacing.js`, `typography.js`). |
-| `src/utils/` | Pure helper functions (formatting, validation, eligibility scoring, comparison diffing). |
+| Layer | Path | Implemented Modules |
+| --- | --- | --- |
+| **Root Entry** | `index.js`, `App.js` | Registers root component, configures `expo-notifications` foreground behavior, wraps `SafeAreaProvider` and `AppProvider`. |
+| **Navigation** | `src/navigation/` | `routes.js` (16 route constants), `MainTabNavigator.js` (5 bottom tabs), `AppNavigator.js` (splash gate, onboarding gate, 8 pushed stack routes). |
+| **Screens** | `src/screens/` | 15 screens: `Splash`, `Onboarding`, `Home`, `Schemes`, `Eligibility`, `SavedSchemes`, `Profile`, `SchemeDetails`, `Compare`, `ApplicationGuide`, `History`, `Settings`, `Help`, `Faqs`, `About`. |
+| **Reusable UI** | `src/components/common/` | `Button`, `Card`, `CategoryChip`, `DocumentChecklist`, `FilterChip`, `Input`, `LanguageSelector`, `OfflineDataBanner`, `ReminderCard`, `SchemeCard`, `ScreenContainer`, `ScreenHeader`, `ScreenLinkCard`, `SectionHeader` (14 files incl. barrel `index.js`). |
+| **Global State** | `src/context/AppContext.js` | Hydrates language, onboarding flag, default state, bookmarks, guide progress, decision history, reminders, and offline scheme snapshot; exposes connectivity probe. |
+| **Hooks** | `src/hooks/useTranslation.js` | Provides `{ language, setLanguage, t, translate }` with dot-path resolution and English fallback. |
+| **Services** | `src/services/` | `localStorageService`, `schemeService`, `searchService`, `filterService`, `bookmarkService`, `comparisonService`, `storage` (decision history + compatibility exports), `offlineCacheService`, `notifications`, `api`. |
+| **Constants** | `src/constants/` | `config.js`, `documentStatus.js`, `translations.js`, `locales/en.js` (376 keys), `locales/ta.js` (376 keys). |
+| **Data** | `src/data/` | `farmerSchemes.js` (6 sample farmer schemes), `schemes.js` (4 additional sample welfare schemes + 5 categories), `filters.js` (state, benefit type, coverage), `officialResources.js` (7 `.gov.in`/`.nic.in` portals). |
+| **Utilities** | `src/utils/` | `eligibilityEngine.js` (scheme-specific indicative rules + disclaimer flag), `urlValidator.js` (HTTPS gov-domain allowlist). |
+| **Design Tokens** | `src/theme/` | `colors.js` (green/white/cream), `spacing.js`, `typography.js`, `shadows.js`. |
 
 ---
 
-## 2. Navigation Hierarchy
-
-Mobile UX best practice keeps bottom tabs to **5 primary destinations** and pushes secondary, detail, and utility views onto a **Native Stack Navigator** so every nested screen gets native back navigation and transitions.
+## 2. Navigation Hierarchy (15 Screens)
 
 ```mermaid
 flowchart LR
-  Root["Root Native Stack (AppNavigator)"]
-  Root --> Tabs["MainTabs (Bottom Tab Navigator)"]
-  Root --> Details["SchemeDetails"]
-  Root --> Compare["Compare"]
-  Root --> Guide["ApplicationGuide"]
-  Root --> History["History"]
-  Root --> Settings["Settings"]
-  Root --> Help["Help"]
+  Splash["SplashScreen"] --> Gate{"hasOnboarded?"}
+  Gate -->|No| Onboarding["OnboardingScreen"]
+  Onboarding --> Tabs["MainTabs (Bottom Tab Navigator)"]
+  Gate -->|Yes| Tabs
 
-  Tabs --> Home["Home"]
-  Tabs --> Schemes["Schemes"]
-  Tabs --> Eligibility["Eligibility"]
-  Tabs --> Saved["SavedSchemes"]
-  Tabs --> Profile["Profile"]
+  subgraph MainTabs["MainTabNavigator (5 Tabs)"]
+    Home["Home"]
+    Schemes["Schemes"]
+    Eligibility["Eligibility"]
+    Saved["SavedSchemes"]
+    Profile["Profile"]
+  end
+
+  subgraph Stack["AppNavigator (8 Pushed Routes)"]
+    Details["SchemeDetails"]
+    Compare["Compare"]
+    Guide["ApplicationGuide"]
+    History["History"]
+    Settings["Settings"]
+    Help["Help"]
+    Faqs["Faqs"]
+    About["About"]
+  end
 
   Home -.-> Details
   Home -.-> Compare
@@ -65,65 +78,67 @@ flowchart LR
   Home -.-> Help
   Schemes -.-> Details
   Schemes -.-> Compare
+  Schemes -.-> Guide
   Eligibility -.-> Details
+  Eligibility -.-> Guide
   Saved -.-> Details
   Saved -.-> Compare
+  Saved -.-> Guide
   Details -.-> Compare
   Details -.-> Guide
+  History -.-> Details
+  History -.-> Guide
+  History -.-> Compare
   Profile -.-> History
   Profile -.-> Settings
   Profile -.-> Help
+  Profile -.-> About
+  Help -.-> Faqs
+  Help -.-> About
 ```
 
-### Route Registry (`src/navigation/routes.js`)
+### Complete Route Registry (`src/navigation/routes.js`)
 
-| Route Constant | Route Name | Navigator | Entry Points | Expected Params |
-| --- | --- | --- | --- | --- |
-| `ROUTES.MAIN_TABS` | `MainTabs` | Root Stack | App root | None |
-| `ROUTES.HOME` | `Home` | Bottom Tab | Default tab | None |
-| `ROUTES.SCHEMES` | `Schemes` | Bottom Tab | Tab bar, Home | `{ category?, query? }` |
-| `ROUTES.ELIGIBILITY` | `Eligibility` | Bottom Tab | Tab bar, Home | `{ presetCategory? }` |
-| `ROUTES.SAVED_SCHEMES` | `SavedSchemes` | Bottom Tab | Tab bar, Home | None |
-| `ROUTES.PROFILE` | `Profile` | Bottom Tab | Tab bar | None |
-| `ROUTES.SCHEME_DETAILS` | `SchemeDetails` | Root Stack | Home, Schemes, Eligibility, Saved, History | `{ schemeId }` |
-| `ROUTES.COMPARE` | `Compare` | Root Stack | Home, Schemes, Saved, Details | `{ schemeIds? }` |
-| `ROUTES.APPLICATION_GUIDE` | `ApplicationGuide` | Root Stack | SchemeDetails, Saved, History | `{ schemeId }` |
-| `ROUTES.HISTORY` | `History` | Root Stack | Home, Profile | None |
-| `ROUTES.SETTINGS` | `Settings` | Root Stack | Profile | None |
-| `ROUTES.HELP` | `Help` | Root Stack | Home, Profile | None |
-
----
-
-## 3. Screen Scope Summary (11 Screens)
-
-1. **Home** (`HomeScreen`) — Personalized greeting, quick actions (Check Eligibility, Compare, Saved, History, Help), featured/recommended schemes.
-2. **Schemes** (`SchemesScreen`) — Searchable, filterable catalog of schemes by category/benefit/location; opens `SchemeDetails` or adds to `Compare`.
-3. **Scheme Details** (`SchemeDetailsScreen`) — Full overview, benefits, eligibility summary, required documents, save toggle, compare button, and CTA to `ApplicationGuide`.
-4. **Eligibility** (`EligibilityScreen`) — Guided questionnaire (age, state, income, category, occupation) producing matched schemes with link to `SchemeDetails`.
-5. **Compare** (`CompareScreen`) — Side-by-side matrix comparing selected schemes across benefits, eligibility, deadline, and documents required.
-6. **Application Guide** (`ApplicationGuideScreen`) — Step-by-step application checklist, document prep list, deadlines, and official portal instructions.
-7. **Saved Schemes** (`SavedSchemesScreen`) — Bookmarked schemes with quick remove, compare selection, and direct navigation to `SchemeDetails` / `ApplicationGuide`.
-8. **History** (`HistoryScreen`) — Chronological log of viewed schemes, past eligibility checks, and opened application guides.
-9. **Profile** (`ProfileScreen`) — User profile details used to pre-fill eligibility checks, plus menu links to `History`, `Settings`, and `Help`.
-10. **Settings** (`SettingsScreen`) — Language, notifications, theme preferences, data/cache management, and privacy controls.
-11. **Help** (`HelpScreen`) — FAQs, glossary of scheme terms, troubleshooting, and support/feedback options.
+| Route Constant | Route Name | Navigator | Params |
+| --- | --- | --- | --- |
+| `ROUTES.SPLASH` | `Splash` | Pre-navigation gate | None |
+| `ROUTES.ONBOARDING` | `Onboarding` | Root Stack (when `!hasOnboarded`) | None |
+| `ROUTES.MAIN_TABS` | `MainTabs` | Root Stack | `{ screen? }` |
+| `ROUTES.HOME` | `Home` | Bottom Tab | None |
+| `ROUTES.SCHEMES` | `Schemes` | Bottom Tab | `{ category?, query? }` |
+| `ROUTES.ELIGIBILITY` | `Eligibility` | Bottom Tab | None |
+| `ROUTES.SAVED_SCHEMES` | `SavedSchemes` | Bottom Tab | None |
+| `ROUTES.PROFILE` | `Profile` | Bottom Tab | None |
+| `ROUTES.SCHEME_DETAILS` | `SchemeDetails` | Root Stack | `{ schemeId }` |
+| `ROUTES.COMPARE` | `Compare` | Root Stack | `{ schemeIds? }` |
+| `ROUTES.APPLICATION_GUIDE` | `ApplicationGuide` | Root Stack | `{ schemeId }` |
+| `ROUTES.HISTORY` | `History` | Root Stack | None |
+| `ROUTES.SETTINGS` | `Settings` | Root Stack | None |
+| `ROUTES.HELP` | `Help` | Root Stack | None |
+| `ROUTES.FAQS` | `Faqs` | Root Stack | None |
+| `ROUTES.ABOUT` | `About` | Root Stack | None |
 
 ---
 
-## 4. Planned State & Data Flow
+## 3. State Persistence Architecture
 
-| Domain | State / Context (Planned) | Persistence (Planned) |
+All user data and preferences persist locally via `AsyncStorage` — there is no login or cloud backend:
+
+| Domain | Service / Owner | Storage Key |
 | --- | --- | --- |
-| Schemes catalog & filters | `SchemesContext` / service cache | Local seed JSON + API sync |
-| Bookmarks & compare list | `SavedContext` | `@react-native-async-storage/async-storage` |
-| Activity & viewed items | `HistoryContext` | `@react-native-async-storage/async-storage` |
-| User profile & eligibility inputs | `ProfileContext` | `@react-native-async-storage/async-storage` |
-| Language & app preferences | `SettingsContext` | `@react-native-async-storage/async-storage` |
+| Language (`en` / `ta`) | `AppContext.js` | `@kisora/language` |
+| Onboarding completion | `AppContext.js` | `@kisora/has_onboarded` |
+| Default state preference | `AppContext.js` | `@kisora/user_state` |
+| Saved schemes (bookmarks) | `bookmarkService.js` | `@kisora/saved_schemes` |
+| Document statuses & step progress | `AppContext.js` | `@kisora/guide_progress` |
+| Decision history (max 60, aggregate eligibility) | `storage.js` | `@kisora/decision_history` |
+| Scheduled local reminders | `AppContext.js` + `notifications.js` | `@kisora/reminders` |
+| Offline scheme snapshot | `offlineCacheService.js` | `@kisora/schemes_cache` |
 
 ---
 
-## 5. Planned Deep Linking & Scalability
+## 4. Deep Linking Readiness & Future Extension
 
-- App URL scheme already configured in `app.json`: `kisora://`
-- Ready for React Navigation `linking` config (e.g. `kisora://schemes/:schemeId`, `kisora://guide/:schemeId`, `kisora://compare`).
-- Keeping `src/screens/*` mapped to `src/navigation/routes.js` allows adding future modal flows (e.g., onboarding, document scanner, notification center) without restructuring tabs.
+- App URL scheme `kisora://` is already configured in `app.json`.
+- Adding React Navigation `linking` config (e.g., `kisora://schemes/:schemeId`, `kisora://guide/:schemeId`, `kisora://compare`) requires no structural refactor because all routes are centralized in `src/navigation/routes.js`.
+- Live HTTPS backend sync can plug into `src/services/api.js` (which already blocks insecure non-HTTPS remote URLs) and `offlineCacheService.js` without changing screen components.

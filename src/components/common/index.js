@@ -1,6 +1,7 @@
 export { Button } from './Button';
 export { Card } from './Card';
 export { CategoryChip } from './CategoryChip';
+export { DocumentChecklist } from './DocumentChecklist';
 export { FilterChip } from './FilterChip';
 export { Input } from './Input';
 export { LanguageSelector } from './LanguageSelector';

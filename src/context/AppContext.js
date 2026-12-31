@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { LANGUAGES } from '../constants';
+import { DOCUMENT_STATUS, DOCUMENT_STATUS_VALUES, LANGUAGES } from '../constants';
 import { DEFAULT_SAVED_SCHEME_IDS } from '../data';
 
 const STORAGE_KEYS = {
@@ -130,17 +130,63 @@ export function AppProvider({ children }) {
     (schemeId, bucket, itemId) => {
       if (!schemeId) return;
       setGuideProgress((prev) => {
-        const currentScheme = prev[schemeId] || { documents: [], steps: [] };
+        const currentScheme = prev[schemeId] || {
+          documents: [],
+          documentStatuses: {},
+          steps: [],
+        };
         const currentList = currentScheme[bucket] || [];
         const nextList = currentList.includes(itemId)
           ? currentList.filter((id) => id !== itemId)
           : [...currentList, itemId];
 
+        const nextScheme = {
+          ...currentScheme,
+          [bucket]: nextList,
+        };
+
+        if (bucket === 'documents') {
+          const nextStatuses = { ...(currentScheme.documentStatuses || {}) };
+          nextStatuses[itemId] = nextList.includes(itemId)
+            ? DOCUMENT_STATUS.PREPARED
+            : DOCUMENT_STATUS.PENDING;
+          nextScheme.documentStatuses = nextStatuses;
+        }
+
+        const next = {
+          ...prev,
+          [schemeId]: nextScheme,
+        };
+        persistGuideProgress(next);
+        return next;
+      });
+    },
+    [persistGuideProgress]
+  );
+
+  const setDocumentStatus = useCallback(
+    (schemeId, docId, status) => {
+      if (!schemeId || !docId || !DOCUMENT_STATUS_VALUES.includes(status)) return;
+      setGuideProgress((prev) => {
+        const currentScheme = prev[schemeId] || {
+          documents: [],
+          documentStatuses: {},
+          steps: [],
+        };
+        const nextStatuses = {
+          ...(currentScheme.documentStatuses || {}),
+          [docId]: status,
+        };
+        const nextDocs = Object.keys(nextStatuses).filter(
+          (id) => nextStatuses[id] === DOCUMENT_STATUS.PREPARED
+        );
+
         const next = {
           ...prev,
           [schemeId]: {
             ...currentScheme,
-            [bucket]: nextList,
+            documents: nextDocs,
+            documentStatuses: nextStatuses,
           },
         };
         persistGuideProgress(next);
@@ -174,8 +220,37 @@ export function AppProvider({ children }) {
   );
 
   const getGuideProgress = useCallback(
-    (schemeId) => guideProgress[schemeId] || { documents: [], steps: [] },
+    (schemeId) => {
+      const entry = guideProgress[schemeId];
+      if (!entry) {
+        return { documents: [], documentStatuses: {}, steps: [] };
+      }
+
+      // Migrate legacy checked documents array into documentStatuses seamlessly
+      const mergedStatuses = { ...(entry.documentStatuses || {}) };
+      if (Array.isArray(entry.documents)) {
+        for (const docId of entry.documents) {
+          if (!mergedStatuses[docId]) {
+            mergedStatuses[docId] = DOCUMENT_STATUS.PREPARED;
+          }
+        }
+      }
+
+      return {
+        documents: entry.documents || [],
+        documentStatuses: mergedStatuses,
+        steps: entry.steps || [],
+      };
+    },
     [guideProgress]
+  );
+
+  const getDocumentStatus = useCallback(
+    (schemeId, docId) => {
+      const progress = getGuideProgress(schemeId);
+      return progress.documentStatuses[docId] || DOCUMENT_STATUS.PENDING;
+    },
+    [getGuideProgress]
   );
 
   const finishSplash = useCallback(() => {
@@ -197,6 +272,8 @@ export function AppProvider({ children }) {
       isSchemeSaved,
       guideProgress,
       getGuideProgress,
+      getDocumentStatus,
+      setDocumentStatus,
       toggleGuideDocument,
       toggleGuideStep,
       resetGuideProgress,
@@ -215,6 +292,8 @@ export function AppProvider({ children }) {
       isSchemeSaved,
       guideProgress,
       getGuideProgress,
+      getDocumentStatus,
+      setDocumentStatus,
       toggleGuideDocument,
       toggleGuideStep,
       resetGuideProgress,

@@ -241,6 +241,10 @@ export const TRANSLATIONS = {
       stepsTitle: 'Step 2: Follow Application Steps',
       mandatory: 'Mandatory',
       optional: 'Optional',
+      statusPrepared: 'Prepared',
+      statusPending: 'Pending',
+      statusNotApplicable: 'Not Applicable',
+      statusNotApplicableShort: 'N/A',
       savedLocallyNote: 'Progress is saved locally on this device for each scheme.',
       sampleNotice:
         'SAMPLE DATA — Verify final documents, steps, and deadlines on the official portal before submitting.',
@@ -499,6 +503,10 @@ export const TRANSLATIONS = {
       stepsTitle: 'படி 2: விண்ணப்பப் படிகளைப் பின்பற்றவும்',
       mandatory: 'கட்டாயம்',
       optional: 'விருப்பம்',
+      statusPrepared: 'தயார்',
+      statusPending: 'நிலுவை',
+      statusNotApplicable: 'பொருந்தாது',
+      statusNotApplicableShort: 'N/A',
       savedLocallyNote: 'ஒவ்வொரு திட்டத்தின் முன்னேற்றமும் இச்சாதனத்தில் சேமிக்கப்படுகிறது.',
       sampleNotice:
         'மாதிரித் தரவு — சமர்ப்பிக்கும் முன் அதிகாரப்பூர்வ தளத்தில் ஆவணங்கள் மற்றும் படிகளைச் சரிபார்க்கவும்.',

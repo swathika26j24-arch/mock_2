@@ -11,10 +11,12 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   Button,
   Card,
+  DocumentChecklist,
   ScreenContainer,
   ScreenHeader,
   SectionHeader,
 } from '../components';
+import { summarizeDocumentStatuses } from '../constants';
 import { useApp } from '../context';
 import { getCategoryById, getSchemeById } from '../data';
 import { useTranslation } from '../hooks';
@@ -30,12 +32,8 @@ function getModeLabel(mode, tg) {
 
 export function ApplicationGuideScreen({ navigation, route }) {
   const { language, t } = useTranslation();
-  const {
-    getGuideProgress,
-    toggleGuideDocument,
-    toggleGuideStep,
-    resetGuideProgress,
-  } = useApp();
+  const { getGuideProgress, setDocumentStatus, toggleGuideStep, resetGuideProgress } =
+    useApp();
   const tg = t.guide;
 
   const schemeId = route?.params?.schemeId;
@@ -90,19 +88,27 @@ export function ApplicationGuideScreen({ navigation, route }) {
   const documents = Array.isArray(scheme.documents) ? scheme.documents : [];
   const steps = Array.isArray(scheme.steps) ? scheme.steps : [];
   const progress = getGuideProgress(scheme.id);
+  const statusMap = progress.documentStatuses || {};
 
-  const validCheckedDocs = documents.filter((doc) =>
-    progress.documents.includes(doc.id)
-  ).length;
+  const docSummary = summarizeDocumentStatuses(documents, statusMap);
   const validCheckedSteps = steps.filter((stepObj, idx) =>
     progress.steps.includes(stepObj.step || idx + 1)
   ).length;
 
-  const totalItems = documents.length + steps.length;
-  const completedItems = validCheckedDocs + validCheckedSteps;
+  // Exclude "Not Applicable" documents from denominator so completion stays accurate
+  const totalItems = docSummary.applicable + steps.length;
+  const completedItems = docSummary.prepared + validCheckedSteps;
   const percent =
-    totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+    totalItems > 0
+      ? Math.round((completedItems / totalItems) * 100)
+      : documents.length > 0 && docSummary.notApplicable === documents.length
+      ? 100
+      : 0;
   const isAllComplete = totalItems > 0 && completedItems === totalItems;
+  const hasAnySavedChange =
+    docSummary.prepared > 0 ||
+    docSummary.notApplicable > 0 ||
+    validCheckedSteps > 0;
 
   const modeLabel = getModeLabel(scheme.applicationMode, tg);
   const title = scheme.title[language] || scheme.title.en;
@@ -119,11 +125,9 @@ export function ApplicationGuideScreen({ navigation, route }) {
           variant="green"
           eyebrow={tg.eyebrow}
           title={title}
-          subtitle={
-            [category?.label?.[language] || category?.label?.en, modeLabel, deadline]
-              .filter(Boolean)
-              .join(' · ')
-          }
+          subtitle={[category?.label?.[language] || category?.label?.en, modeLabel, deadline]
+            .filter(Boolean)
+            .join(' · ')}
         />
 
         {/* Local Progress Card */}
@@ -152,7 +156,7 @@ export function ApplicationGuideScreen({ navigation, route }) {
                 color={colors.primary}
               />
               <Text style={styles.statText}>
-                {tg.docsCheckedLabel}: {validCheckedDocs}/{documents.length}
+                {tg.docsCheckedLabel}: {docSummary.prepared}/{docSummary.applicable}
               </Text>
             </View>
             <View style={styles.statChip}>
@@ -181,7 +185,7 @@ export function ApplicationGuideScreen({ navigation, route }) {
             </View>
           ) : null}
 
-          {completedItems > 0 ? (
+          {hasAnySavedChange ? (
             <Button
               title={tg.resetProgress}
               variant="ghost"
@@ -203,81 +207,28 @@ export function ApplicationGuideScreen({ navigation, route }) {
           <Text style={styles.sampleText}>{tg.sampleNotice}</Text>
         </View>
 
-        {/* Documents Checklist */}
+        {/* Documents Checklist with Prepared / Pending / N/A */}
         <View style={styles.section}>
           <SectionHeader
-            title={`${tg.documentsTitle} (${validCheckedDocs}/${documents.length})`}
+            title={`${tg.documentsTitle} (${docSummary.prepared}/${docSummary.applicable})`}
           />
           <Card variant="elevated" style={styles.checklistCard}>
-            {documents.length > 0 ? (
-              documents.map((doc, idx) => {
-                const checked = progress.documents.includes(doc.id);
-                return (
-                  <TouchableOpacity
-                    key={doc.id || idx}
-                    activeOpacity={0.75}
-                    onPress={() => toggleGuideDocument(scheme.id, doc.id)}
-                    style={[
-                      styles.checkItem,
-                      idx > 0 && styles.dividerTop,
-                    ]}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked }}
-                  >
-                    <View
-                      style={[
-                        styles.checkbox,
-                        checked && styles.checkboxChecked,
-                      ]}
-                    >
-                      {checked ? (
-                        <Ionicons
-                          name="checkmark"
-                          size={15}
-                          color={colors.white}
-                        />
-                      ) : null}
-                    </View>
-                    <View style={styles.checkContent}>
-                      <View style={styles.checkTitleRow}>
-                        <Text
-                          style={[
-                            styles.checkTitle,
-                            checked && styles.checkTitleDone,
-                          ]}
-                        >
-                          {doc.name[language] || doc.name.en}
-                        </Text>
-                        <View
-                          style={
-                            doc.mandatory
-                              ? styles.mandatoryBadge
-                              : styles.optionalBadge
-                          }
-                        >
-                          <Text
-                            style={
-                              doc.mandatory
-                                ? styles.mandatoryText
-                                : styles.optionalText
-                            }
-                          >
-                            {doc.mandatory ? tg.mandatory : tg.optional}
-                          </Text>
-                        </View>
-                      </View>
-                      {doc.note ? (
-                        <Text style={styles.checkDetail}>
-                          {doc.note[language] || doc.note.en}
-                        </Text>
-                      ) : null}
-                    </View>
-                  </TouchableOpacity>
-                );
-              })
-            ) : (
-              <Text style={styles.fallbackText}>{tg.genericDocsNote}</Text>
-            )}
+            <DocumentChecklist
+              documents={documents}
+              statusMap={statusMap}
+              language={language}
+              onChangeStatus={(docId, nextStatus) =>
+                setDocumentStatus(scheme.id, docId, nextStatus)
+              }
+              labels={{
+                prepared: tg.statusPrepared,
+                pending: tg.statusPending,
+                notApplicableShort: tg.statusNotApplicableShort,
+                mandatory: tg.mandatory,
+                optional: tg.optional,
+                emptyNote: tg.genericDocsNote,
+              }}
+            />
           </Card>
         </View>
 
@@ -296,10 +247,7 @@ export function ApplicationGuideScreen({ navigation, route }) {
                     key={stepNum}
                     activeOpacity={0.75}
                     onPress={() => toggleGuideStep(scheme.id, stepNum)}
-                    style={[
-                      styles.checkItem,
-                      idx > 0 && styles.dividerTop,
-                    ]}
+                    style={[styles.checkItem, idx > 0 && styles.dividerTop]}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked }}
                   >
@@ -528,21 +476,6 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     paddingTop: spacing.md,
   },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 1,
-  },
-  checkboxChecked: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
   stepCheckbox: {
     width: 28,
     height: 28,
@@ -567,12 +500,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 3,
   },
-  checkTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
   checkTitle: {
     flex: 1,
     fontSize: fontSize.sm + 1,
@@ -588,28 +515,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     color: colors.textSecondary,
     lineHeight: 20,
-  },
-  mandatoryBadge: {
-    backgroundColor: colors.primaryLight,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.full,
-  },
-  mandatoryText: {
-    fontSize: 10,
-    fontWeight: fontWeight.bold,
-    color: colors.primaryDark,
-  },
-  optionalBadge: {
-    backgroundColor: colors.creamDark,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.full,
-  },
-  optionalText: {
-    fontSize: 10,
-    fontWeight: fontWeight.semibold,
-    color: colors.textMuted,
   },
   fallbackText: {
     fontSize: fontSize.sm,

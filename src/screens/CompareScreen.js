@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -14,9 +14,11 @@ import {
   ScreenHeader,
   SectionHeader,
 } from '../components';
+import { useApp } from '../context';
 import { SCHEMES, getCategoryById, getSchemeById } from '../data';
 import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
+import { HISTORY_TYPES } from '../services';
 import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
 
 const MAX_COMPARE = 4;
@@ -49,8 +51,10 @@ function formatInr(value) {
 }
 
 export function CompareScreen({ navigation, route }) {
+  const { recordHistoryEvent } = useApp();
   const { language, t } = useTranslation();
   const tc = t.compare;
+  const lastRecordedRef = useRef('');
 
   const initialIds = sanitizeIds(route?.params?.schemeIds);
   const [selectedIds, setSelectedIds] = useState(
@@ -64,6 +68,21 @@ export function CompareScreen({ navigation, route }) {
       setSelectedIds(incoming);
     }
   }, [route?.params?.schemeIds]);
+
+  const comparisonKey = useMemo(
+    () => [...selectedIds].sort().join('|'),
+    [selectedIds]
+  );
+
+  useEffect(() => {
+    if (selectedIds.length >= 2 && comparisonKey !== lastRecordedRef.current) {
+      lastRecordedRef.current = comparisonKey;
+      recordHistoryEvent({
+        type: HISTORY_TYPES.COMPARISON,
+        schemeIds: selectedIds,
+      });
+    }
+  }, [comparisonKey, selectedIds, recordHistoryEvent]);
 
   const selectedSchemes = useMemo(
     () => selectedIds.map((id) => getSchemeById(id)).filter(Boolean),

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   Alert,
   Linking,
@@ -18,6 +19,7 @@ import { useApp } from '../context';
 import { getCategoryById, getSchemeById } from '../data';
 import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
+import { HISTORY_TYPES } from '../services';
 import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
 
 function getModeLabel(mode, tDetails) {
@@ -29,13 +31,19 @@ function getModeLabel(mode, tDetails) {
 
 export function SchemeDetailsScreen({ navigation, route }) {
   const { language, t } = useTranslation();
-  const { isSchemeSaved, toggleSavedScheme } = useApp();
+  const { isSchemeSaved, toggleSavedScheme, recordHistoryEvent } = useApp();
   const td = t.details;
 
   const schemeId = route?.params?.schemeId;
   const scheme = schemeId ? getSchemeById(schemeId) : null;
   const category = scheme ? getCategoryById(scheme.categoryId) : null;
   const saved = scheme ? isSchemeSaved(scheme.id) : false;
+
+  useEffect(() => {
+    if (scheme?.id) {
+      recordHistoryEvent({ type: HISTORY_TYPES.VIEWED, schemeId: scheme.id });
+    }
+  }, [scheme?.id, recordHistoryEvent]);
 
   async function handleOpenUrl(url) {
     if (!url) return;

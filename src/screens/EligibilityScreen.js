@@ -10,9 +10,11 @@ import {
   ScreenHeader,
   SectionHeader,
 } from '../components';
+import { useApp } from '../context';
 import { SCHEMES, STATE_FILTERS, getCategoryById } from '../data';
 import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
+import { HISTORY_TYPES } from '../services';
 import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
 import { ELIGIBILITY_STATUS, evaluateAllSchemes } from '../utils';
 
@@ -50,6 +52,7 @@ function getCheckIcon(result) {
 }
 
 export function EligibilityScreen({ navigation }) {
+  const { recordHistoryEvent } = useApp();
   const { language, t } = useTranslation();
   const te = t.eligibility;
 
@@ -108,6 +111,28 @@ export function EligibilityScreen({ navigation }) {
     });
     setResults(evaluated);
     setStatusFilter('all');
+
+    const eligibleCount = evaluated.filter(
+      (item) => item.status === ELIGIBILITY_STATUS.POTENTIALLY_ELIGIBLE
+    ).length;
+    const reviewCount = evaluated.filter(
+      (item) => item.status === ELIGIBILITY_STATUS.NEEDS_REVIEW
+    ).length;
+    const unlikelyCount = evaluated.filter(
+      (item) => item.status === ELIGIBILITY_STATUS.UNLIKELY
+    ).length;
+
+    recordHistoryEvent({
+      type: HISTORY_TYPES.ELIGIBILITY,
+      meta: {
+        eligibleCount,
+        reviewCount,
+        unlikelyCount,
+        age: parsedAge,
+        stateId,
+        occupation,
+      },
+    });
   }
 
   function handleReset() {

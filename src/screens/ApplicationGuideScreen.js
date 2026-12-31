@@ -21,6 +21,7 @@ import { useApp } from '../context';
 import { getCategoryById, getSchemeById } from '../data';
 import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
+import { HISTORY_TYPES } from '../services';
 import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
 
 function getModeLabel(mode, tg) {
@@ -32,8 +33,13 @@ function getModeLabel(mode, tg) {
 
 export function ApplicationGuideScreen({ navigation, route }) {
   const { language, t } = useTranslation();
-  const { getGuideProgress, setDocumentStatus, toggleGuideStep, resetGuideProgress } =
-    useApp();
+  const {
+    getGuideProgress,
+    setDocumentStatus,
+    toggleGuideStep,
+    resetGuideProgress,
+    recordHistoryEvent,
+  } = useApp();
   const tg = t.guide;
 
   const schemeId = route?.params?.schemeId;
@@ -113,6 +119,45 @@ export function ApplicationGuideScreen({ navigation, route }) {
   const modeLabel = getModeLabel(scheme.applicationMode, tg);
   const title = scheme.title[language] || scheme.title.en;
   const deadline = scheme.deadline?.[language] || scheme.deadline?.en;
+
+  function recordGuideUpdate(nextStatusMap, nextStepsList) {
+    const nextDocSummary = summarizeDocumentStatuses(documents, nextStatusMap);
+    const nextCheckedSteps = steps.filter((stepObj, idx) =>
+      nextStepsList.includes(stepObj.step || idx + 1)
+    ).length;
+    const nextTotal = nextDocSummary.applicable + steps.length;
+    const nextCompleted = nextDocSummary.prepared + nextCheckedSteps;
+    const nextPercent =
+      nextTotal > 0
+        ? Math.round((nextCompleted / nextTotal) * 100)
+        : documents.length > 0 && nextDocSummary.notApplicable === documents.length
+        ? 100
+        : 0;
+
+    recordHistoryEvent({
+      type: HISTORY_TYPES.GUIDE,
+      schemeId: scheme.id,
+      meta: {
+        completedItems: nextCompleted,
+        totalItems: nextTotal,
+        percent: nextPercent,
+        notApplicableDocs: nextDocSummary.notApplicable,
+      },
+    });
+  }
+
+  function handleStatusChange(docId, nextStatus) {
+    setDocumentStatus(scheme.id, docId, nextStatus);
+    recordGuideUpdate({ ...statusMap, [docId]: nextStatus }, progress.steps);
+  }
+
+  function handleToggleStep(stepNum) {
+    toggleGuideStep(scheme.id, stepNum);
+    const nextSteps = progress.steps.includes(stepNum)
+      ? progress.steps.filter((id) => id !== stepNum)
+      : [...progress.steps, stepNum];
+    recordGuideUpdate(statusMap, nextSteps);
+  }
 
   return (
     <ScreenContainer>
@@ -217,9 +262,7 @@ export function ApplicationGuideScreen({ navigation, route }) {
               documents={documents}
               statusMap={statusMap}
               language={language}
-              onChangeStatus={(docId, nextStatus) =>
-                setDocumentStatus(scheme.id, docId, nextStatus)
-              }
+              onChangeStatus={handleStatusChange}
               labels={{
                 prepared: tg.statusPrepared,
                 pending: tg.statusPending,
@@ -246,7 +289,7 @@ export function ApplicationGuideScreen({ navigation, route }) {
                   <TouchableOpacity
                     key={stepNum}
                     activeOpacity={0.75}
-                    onPress={() => toggleGuideStep(scheme.id, stepNum)}
+                    onPress={() => handleToggleStep(stepNum)}
                     style={[styles.checkItem, idx > 0 && styles.dividerTop]}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked }}

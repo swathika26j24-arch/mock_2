@@ -3,7 +3,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { DOCUMENT_STATUS, DOCUMENT_STATUS_VALUES, LANGUAGES } from '../constants';
 import { DEFAULT_SAVED_SCHEME_IDS, SCHEMES } from '../data';
 import {
+  HISTORY_TYPES,
+  MAX_HISTORY_ENTRIES,
+  buildHistoryEntry,
+  loadHistory,
   loadSavedSchemes,
+  persistHistory,
   persistSavedSchemes,
   sanitizeSavedIds,
 } from '../services';
@@ -25,6 +30,7 @@ export function AppProvider({ children }) {
   const [hasOnboarded, setHasOnboarded] = useState(false);
   const [savedSchemeIds, setSavedSchemeIds] = useState(DEFAULT_SAVED_SCHEME_IDS);
   const [guideProgress, setGuideProgress] = useState({});
+  const [history, setHistory] = useState([]);
 
   useEffect(() => {
     let isMounted = true;
@@ -37,10 +43,10 @@ export function AppProvider({ children }) {
             STORAGE_KEYS.ONBOARDED,
             STORAGE_KEYS.GUIDE_PROGRESS,
           ]);
-        const restoredSaved = await loadSavedSchemes(
-          DEFAULT_SAVED_SCHEME_IDS,
-          VALID_SCHEME_IDS
-        );
+        const [restoredSaved, restoredHistory] = await Promise.all([
+          loadSavedSchemes(DEFAULT_SAVED_SCHEME_IDS, VALID_SCHEME_IDS),
+          loadHistory(),
+        ]);
 
         if (!isMounted) return;
 
@@ -54,6 +60,7 @@ export function AppProvider({ children }) {
         }
 
         setSavedSchemeIds(restoredSaved);
+        setHistory(restoredHistory);
 
         if (storedGuide?.[1]) {
           const parsedGuide = JSON.parse(storedGuide[1]);
@@ -280,6 +287,53 @@ export function AppProvider({ children }) {
     [getGuideProgress]
   );
 
+  const recordHistoryEvent = useCallback((payload) => {
+    const entry = buildHistoryEntry(payload);
+    if (!entry) return;
+
+    setHistory((prev) => {
+      // Dedupe matching viewed/guide/comparison entries so recent updates float cleanly to the top
+      const filtered = prev.filter((item) => {
+        if (item.type !== entry.type) return true;
+        if (
+          (entry.type === HISTORY_TYPES.VIEWED ||
+            entry.type === HISTORY_TYPES.GUIDE) &&
+          item.schemeId === entry.schemeId
+        ) {
+          return false;
+        }
+        if (
+          entry.type === HISTORY_TYPES.COMPARISON &&
+          Array.isArray(item.schemeIds) &&
+          Array.isArray(entry.schemeIds) &&
+          [...item.schemeIds].sort().join('|') ===
+            [...entry.schemeIds].sort().join('|')
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      const next = [entry, ...filtered].slice(0, MAX_HISTORY_ENTRIES);
+      persistHistory(next);
+      return next;
+    });
+  }, []);
+
+  const deleteHistoryItem = useCallback((entryId) => {
+    if (!entryId) return;
+    setHistory((prev) => {
+      const next = prev.filter((item) => item.id !== entryId);
+      persistHistory(next);
+      return next;
+    });
+  }, []);
+
+  const clearHistory = useCallback(() => {
+    setHistory([]);
+    persistHistory([]);
+  }, []);
+
   const finishSplash = useCallback(() => {
     setShowSplash(false);
   }, []);
@@ -307,6 +361,10 @@ export function AppProvider({ children }) {
       toggleGuideDocument,
       toggleGuideStep,
       resetGuideProgress,
+      history,
+      recordHistoryEvent,
+      deleteHistoryItem,
+      clearHistory,
     }),
     [
       isReady,
@@ -330,6 +388,10 @@ export function AppProvider({ children }) {
       toggleGuideDocument,
       toggleGuideStep,
       resetGuideProgress,
+      history,
+      recordHistoryEvent,
+      deleteHistoryItem,
+      clearHistory,
     ]
   );
 

@@ -53,6 +53,19 @@ const OTHER_SAMPLE_SCHEMES = [
     },
     benefit: { en: 'Up to ₹5 Lakh / year', ta: '₹5 லட்சம் வரை / ஆண்டு' },
     deadline: { en: 'Open all year', ta: 'ஆண்டு முழுவதும்' },
+    eligibility: {
+      minAge: 0,
+      maxAge: null,
+      occupations: ['all'],
+      landholdingRequired: null,
+      incomeLimitInr: 250000,
+      criteria: [
+        {
+          en: 'Intended for eligible low-income families listed under official SECC/state health criteria (sample income cap shown).',
+          ta: 'அரசு வருமான/குடும்பப் பட்டியலில் உள்ள தகுதியான குடும்பங்களுக்குப் பொருந்தும் (மாதிரி வருமான வரம்பு).',
+        },
+      ],
+    },
   },
   {
     id: 'post-matric-scholarship',
@@ -77,6 +90,19 @@ const OTHER_SAMPLE_SCHEMES = [
     },
     benefit: { en: 'Tuition + Allowance', ta: 'கட்டணம் + உதவித்தொகை' },
     deadline: { en: 'Annual cycle', ta: 'ஆண்டுத் தோறும்' },
+    eligibility: {
+      minAge: 15,
+      maxAge: 35,
+      occupations: ['student'],
+      landholdingRequired: null,
+      incomeLimitInr: 250000,
+      criteria: [
+        {
+          en: 'Open to eligible post-matric students meeting category and family income thresholds (sample cap shown).',
+          ta: 'குறிப்பிட்ட பிரிவு மற்றும் குடும்ப வருமான வரம்பிற்குட்பட்ட மாணவர்களுக்குப் பொருந்தும்.',
+        },
+      ],
+    },
   },
   {
     id: 'pm-awas-housing',
@@ -101,6 +127,19 @@ const OTHER_SAMPLE_SCHEMES = [
     },
     benefit: { en: 'Subsidy up to ₹2.5L', ta: '₹2.5 லட்சம் வரை மானியம்' },
     deadline: { en: 'Check local portal', ta: 'உள்ளூர் இணையதளம் பார்க்க' },
+    eligibility: {
+      minAge: 18,
+      maxAge: null,
+      occupations: ['all'],
+      landholdingRequired: null,
+      incomeLimitInr: 600000,
+      criteria: [
+        {
+          en: 'For eligible households without a permanent pucca house meeting current income slab guidelines (sample cap shown).',
+          ta: 'நிரந்தர வீடு இல்லாத மற்றும் வருமான வரம்பிற்குட்பட்ட குடும்பங்களுக்குப் பொருந்தும்.',
+        },
+      ],
+    },
   },
   {
     id: 'youth-skill-mission',
@@ -125,6 +164,19 @@ const OTHER_SAMPLE_SCHEMES = [
     },
     benefit: { en: 'Free training + Stipend', ta: 'இலவசப் பயிற்சி + உதவி' },
     deadline: { en: 'Rolling batches', ta: 'தொடர் அணிகள்' },
+    eligibility: {
+      minAge: 18,
+      maxAge: 35,
+      occupations: ['student', 'worker'],
+      landholdingRequired: null,
+      incomeLimitInr: null,
+      criteria: [
+        {
+          en: 'Targets youth job seekers and students aged 18–35 within participating state batches.',
+          ta: '18–35 வயதுடைய இளைஞர்கள் மற்றும் வேலை தேடுபவர்களுக்குப் பொருந்தும்.',
+        },
+      ],
+    },
   },
 ];
 

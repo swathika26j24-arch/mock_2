@@ -1,6 +1,8 @@
+export { AboutScreen } from './AboutScreen';
 export { ApplicationGuideScreen } from './ApplicationGuideScreen';
 export { CompareScreen } from './CompareScreen';
 export { EligibilityScreen } from './EligibilityScreen';
+export { FaqsScreen } from './FaqsScreen';
 export { HelpScreen } from './HelpScreen';
 export { HistoryScreen } from './HistoryScreen';
 export { HomeScreen } from './HomeScreen';

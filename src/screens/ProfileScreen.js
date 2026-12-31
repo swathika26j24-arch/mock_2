@@ -126,6 +126,12 @@ export function ProfileScreen({ navigation }) {
               subtitle={tp.helpSubtitle}
               onPress={() => navigation.navigate(ROUTES.HELP)}
             />
+            <ScreenLinkCard
+              icon="information-circle-outline"
+              title={t.nav.aboutHeader}
+              subtitle={t.help.aboutLinkSubtitle}
+              onPress={() => navigation.navigate(ROUTES.ABOUT)}
+            />
           </View>
         </View>
       </ScrollView>

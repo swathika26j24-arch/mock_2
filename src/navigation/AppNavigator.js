@@ -3,8 +3,10 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useApp } from '../context';
 import { useTranslation } from '../hooks';
 import {
+  AboutScreen,
   ApplicationGuideScreen,
   CompareScreen,
+  FaqsScreen,
   HelpScreen,
   HistoryScreen,
   OnboardingScreen,
@@ -84,6 +86,16 @@ export function AppNavigator() {
               name={ROUTES.HELP}
               component={HelpScreen}
               options={{ title: t.nav.helpHeader }}
+            />
+            <Stack.Screen
+              name={ROUTES.FAQS}
+              component={FaqsScreen}
+              options={{ title: t.nav.faqsHeader }}
+            />
+            <Stack.Screen
+              name={ROUTES.ABOUT}
+              component={AboutScreen}
+              options={{ title: t.nav.aboutHeader }}
             />
           </>
         )}

@@ -13,4 +13,6 @@ export const ROUTES = {
   HISTORY: 'History',
   SETTINGS: 'Settings',
   HELP: 'Help',
+  FAQS: 'Faqs',
+  ABOUT: 'About',
 };

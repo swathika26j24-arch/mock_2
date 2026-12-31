@@ -17,6 +17,8 @@ export const en = {
     historyHeader: 'History',
     settingsHeader: 'Settings',
     helpHeader: 'Help & Support',
+    faqsHeader: 'FAQs',
+    aboutHeader: 'About Kisora',
   },
   splash: {
     tagline: 'Government & Welfare Schemes Made Simple',
@@ -418,11 +420,24 @@ export const en = {
   help: {
     eyebrow: 'Support',
     title: 'Help & Support',
-    subtitle: 'Answers to common questions about using Kisora.',
-    disclaimerTitle: 'Important Sample-Data Notice',
-    disclaimerBody:
-      'All schemes, benefits, eligibility rules, and verification dates inside Kisora are labeled SAMPLE DATA. Always confirm official details on government portals before applying.',
-    faqSection: 'Frequently Asked Questions',
+    subtitle: 'Find answers, official government portals, and privacy details.',
+    nonGovTitle: 'Not a Government App',
+    nonGovBody:
+      'Kisora is an independent informational tool and is NOT affiliated with, endorsed by, or representing any central or state government agency.',
+    exploreTitle: 'Support Resources',
+    faqsLinkTitle: 'Frequently Asked Questions',
+    faqsLinkSubtitle: 'Browse answers on eligibility, bookmarks, privacy, and reminders',
+    aboutLinkTitle: 'About Kisora & Privacy',
+    aboutLinkSubtitle: 'App version, local data policy, and non-affiliation disclaimer',
+    officialTitle: 'Verified Official Government Portals',
+    officialHint:
+      'Tap any portal below to open the official government website in your browser.',
+    linkErrorTitle: 'Could not open link',
+    linkErrorMessage: 'Please open the official URL in your browser.',
+    privacySummaryTitle: 'Your Privacy First',
+    privacySummaryBody:
+      'All bookmarks, checklists, history, reminders, and language preferences stay strictly on your device in AsyncStorage. No login or cloud account is required.',
+    faqSection: 'Quick Questions',
     faqs: [
       {
         q: 'Does the eligibility checker guarantee approval?',
@@ -432,14 +447,105 @@ export const en = {
         q: 'Where are my saved schemes and progress stored?',
         a: 'Bookmarks, document checklists, decision history, and your selected language are stored locally on your device using AsyncStorage.',
       },
+    ],
+  },
+  faqs: {
+    eyebrow: 'Answers',
+    title: 'Frequently Asked Questions',
+    subtitle: 'Tap any question below to expand its answer.',
+    catAll: 'All',
+    catGeneral: 'General',
+    catEligibility: 'Eligibility',
+    catPrivacy: 'Privacy & Data',
+    catReminders: 'Reminders',
+    items: [
       {
-        q: 'Can I switch between English and Tamil anytime?',
-        a: 'Yes. Open Settings (or Onboarding) and choose English or தமிழ். The entire interface updates immediately and remembers your choice.',
+        id: 'faq-non-gov',
+        category: 'general',
+        q: 'Is Kisora an official government application?',
+        a: 'No. Kisora is NOT affiliated with, authorized by, or endorsed by the Government of India or any state government. It only helps users organize scheme discovery and links out to official .gov.in / .nic.in portals.',
       },
       {
+        id: 'faq-sample-data',
+        category: 'general',
+        q: 'Why do schemes display a SAMPLE DATA label?',
+        a: 'Current scheme entries, benefit amounts, criteria, and verification dates are clearly labeled as SAMPLE DATA for demo and development. Always verify live guidelines on the official portal before applying.',
+      },
+      {
+        id: 'faq-compare',
+        category: 'general',
         q: 'How many schemes can I compare at once?',
-        a: 'You can compare up to 4 schemes side by side across benefits, eligibility, documents, and application steps.',
+        a: 'You can compare up to 4 schemes side by side across category, coverage, benefits, eligibility rules, required documents, and application steps.',
+      },
+      {
+        id: 'faq-eligibility',
+        category: 'eligibility',
+        q: 'Does "Potentially Eligible" guarantee scheme approval?',
+        a: 'No. The eligibility checker evaluates indicative sample rules only and cannot guarantee approval, subsidy sanction, or enrolment. Official authorities verify final documents and eligibility.',
+      },
+      {
+        id: 'faq-income',
+        category: 'eligibility',
+        q: 'What if I leave annual income blank?',
+        a: 'Income-capped schemes are marked "Verify Details" instead of being approved or rejected, so you know to double-check that rule on the official website.',
+      },
+      {
+        id: 'faq-storage',
+        category: 'privacy',
+        q: 'Where are my bookmarks, checklists, and history stored?',
+        a: 'Everything is stored locally on your own device using AsyncStorage. Kisora does not require sign-in or upload your profile inputs to any cloud server.',
+      },
+      {
+        id: 'faq-delete',
+        category: 'privacy',
+        q: 'Can I delete my saved history and local data?',
+        a: 'Yes. You can delete individual history items in History, remove bookmarks in Saved Schemes, or clear individual stores / all local data from Settings.',
+      },
+      {
+        id: 'faq-language',
+        category: 'privacy',
+        q: 'Does Kisora remember my English or Tamil choice?',
+        a: 'Yes. Your selected language is saved locally on your device and restored automatically whenever you reopen the app.',
+      },
+      {
+        id: 'faq-reminders',
+        category: 'reminders',
+        q: 'Are notification reminders mandatory?',
+        a: 'No. Local reminders are completely optional. Notification permission is requested only if you choose to schedule a reminder.',
+      },
+      {
+        id: 'faq-blocked',
+        category: 'reminders',
+        q: 'What if notification permissions are turned off?',
+        a: 'If notifications are blocked in device settings, Kisora provides an "Open Device Settings" button in both the Application Guide and Settings screens.',
       },
     ],
+  },
+  about: {
+    eyebrow: 'About the App',
+    title: 'About Kisora',
+    subtitle:
+      'Making government and welfare scheme discovery, comparison, and document preparation clearer in English and Tamil.',
+    versionLabel: 'Version',
+    stackLabel: 'Platform',
+    stackValue: 'React Native · Expo · JavaScript',
+    nonGovTitle: 'Non-Government-Affiliation Disclaimer',
+    nonGovBody:
+      'Kisora is an independent mobile application created for educational and informational purposes. It is NOT affiliated with, sponsored by, authorized by, or endorsed by the Government of India, any State Government, ministry, or public authority. All scheme applications must be completed exclusively on official government portals or authorized service centres.',
+    sampleTitle: 'Sample Data Notice',
+    sampleBody:
+      'Scheme details, benefit values, eligibility thresholds, document lists, and verification dates included in this build are labeled SAMPLE DATA. They are provided for demonstration and must be independently confirmed on the official portals listed below.',
+    privacyTitle: 'Privacy & Local-Only Data',
+    privacyPoints: [
+      'No account, login, or phone number required to use Kisora.',
+      'Saved schemes, document checklists, decision history, reminders, state, and language preferences stay locally on your device via AsyncStorage.',
+      'External official links open directly in your device browser.',
+      'You can delete individual items or wipe all local data anytime in Settings.',
+    ],
+    officialTitle: 'Official Government Sources',
+    officialHint:
+      'Always rely on these official government websites for authoritative guidelines, deadlines, and applications.',
+    linkErrorTitle: 'Could not open link',
+    linkErrorMessage: 'Please open the official URL in your browser.',
   },
 };

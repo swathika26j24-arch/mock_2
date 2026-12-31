@@ -13,6 +13,7 @@ export {
   filterSchemes,
   matchesStateFilter,
 } from './filters';
+export { OFFICIAL_RESOURCES } from './officialResources';
 export {
   DEFAULT_SAVED_SCHEME_IDS,
   SCHEME_CATEGORIES,

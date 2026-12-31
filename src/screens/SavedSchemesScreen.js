@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   Button,
   Card,
+  OfflineDataBanner,
   SchemeCard,
   ScreenContainer,
   ScreenHeader,
@@ -27,6 +28,8 @@ export function SavedSchemesScreen({ navigation }) {
     saveScheme,
     removeSavedScheme,
     clearSavedSchemes,
+    offlineCacheMeta,
+    isOnline,
   } = useApp();
   const { language, t } = useTranslation();
   const ts = t.saved;
@@ -115,6 +118,15 @@ export function SavedSchemesScreen({ navigation }) {
               />
               <Text style={styles.storageText}>{ts.localStorageNote}</Text>
             </View>
+
+            <OfflineDataBanner
+              cacheMeta={{
+                ...offlineCacheMeta,
+                source: 'cached',
+              }}
+              isOnline={isOnline}
+              labels={t.offline}
+            />
 
             {lastRemoved ? (
               <Card variant="accent" style={styles.undoBanner}>

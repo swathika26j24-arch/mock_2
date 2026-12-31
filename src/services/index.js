@@ -51,6 +51,14 @@ export {
   scheduleTaskReminderAsync,
 } from './notifications';
 export {
+  DATA_SOURCE,
+  SCHEMES_CACHE_KEY,
+  hydrateOfflineCatalog,
+  loadCachedSchemesSnapshot,
+  probeConnectivityAsync,
+  saveSchemesCacheSnapshot,
+} from './offlineCacheService';
+export {
   getAllCategories,
   getAllSchemes,
   getCategoryById,

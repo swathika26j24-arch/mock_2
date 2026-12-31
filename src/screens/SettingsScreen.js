@@ -13,6 +13,7 @@ import {
   Card,
   FilterChip,
   LanguageSelector,
+  OfflineDataBanner,
   ScreenContainer,
   ScreenHeader,
   SectionHeader,
@@ -79,13 +80,19 @@ export function SettingsScreen() {
     removeReminder,
     clearAllReminders,
     clearAllLocalData,
+    offlineCacheMeta,
+    isOnline,
+    refreshOfflineCache,
   } = useApp();
   const { language, setLanguage, t } = useTranslation();
   const ts = t.settings;
   const tr = t.reminders;
+  const to = t.offline;
 
   const [permissionStatus, setPermissionStatus] = useState('undetermined');
   const [requesting, setRequesting] = useState(false);
+  const [refreshingCache, setRefreshingCache] = useState(false);
+  const [cacheRefreshed, setCacheRefreshed] = useState(false);
 
   const guideCount = Object.keys(guideProgress || {}).length;
   const hasAnyLocalData =
@@ -109,6 +116,14 @@ export function SettingsScreen() {
     const res = await requestNotificationPermissionsAsync();
     setPermissionStatus(res.status);
     setRequesting(false);
+  }
+
+  async function handleRefreshCache() {
+    setRefreshingCache(true);
+    setCacheRefreshed(false);
+    await refreshOfflineCache();
+    setRefreshingCache(false);
+    setCacheRefreshed(true);
   }
 
   function handleConfirmClearAllData() {
@@ -280,6 +295,53 @@ export function SettingsScreen() {
             ) : (
               <Text style={styles.emptyReminders}>{tr.noReminders}</Text>
             )}
+          </Card>
+        </View>
+
+        {/* Offline Access & Cache */}
+        <View style={styles.section}>
+          <SectionHeader title={to.sectionTitle} />
+          <Card variant="elevated" style={styles.card}>
+            <Text style={styles.hint}>{to.savedRecordsNote}</Text>
+            <OfflineDataBanner
+              cacheMeta={offlineCacheMeta}
+              isOnline={isOnline}
+              labels={to}
+            />
+            <View style={styles.dataList}>
+              <View style={styles.dataRow}>
+                <Text style={styles.dataLabel}>{to.schemesCachedLabel}</Text>
+                <View style={styles.dataCountPill}>
+                  <Text style={styles.dataCountText}>
+                    {offlineCacheMeta?.schemeCount || 0}
+                  </Text>
+                </View>
+              </View>
+              <View style={[styles.dataRow, styles.dividerTop]}>
+                <Text style={styles.dataLabel}>{to.versionLabel}</Text>
+                <Text style={styles.dataCountText}>
+                  {offlineCacheMeta?.version || '1.0.0-sample'}
+                </Text>
+              </View>
+            </View>
+            {cacheRefreshed ? (
+              <View style={styles.savedRow}>
+                <Ionicons
+                  name="checkmark-circle"
+                  size={15}
+                  color={colors.success}
+                />
+                <Text style={styles.savedText}>{to.cacheRefreshedNote}</Text>
+              </View>
+            ) : null}
+            <Button
+              title={to.refreshButton}
+              variant="outline"
+              size="sm"
+              leftIcon="cloud-download-outline"
+              loading={refreshingCache}
+              onPress={handleRefreshCache}
+            />
           </Card>
         </View>
 

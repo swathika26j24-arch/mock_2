@@ -14,6 +14,7 @@ import {
   CategoryChip,
   FilterChip,
   Input,
+  OfflineDataBanner,
   SchemeCard,
   ScreenContainer,
 } from '../components';
@@ -46,7 +47,7 @@ function findFilterLabel(list, id, language) {
 }
 
 export function SchemesScreen({ navigation, route }) {
-  const { toggleSavedScheme, isSchemeSaved } = useApp();
+  const { toggleSavedScheme, isSchemeSaved, offlineCacheMeta, isOnline } = useApp();
   const { language, t } = useTranslation();
 
   const [selectedCategory, setSelectedCategory] = useState(
@@ -389,17 +390,12 @@ export function SchemesScreen({ navigation, route }) {
         keyboardShouldPersistTaps="handled"
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={
-          <View style={styles.sampleBanner}>
-            <Ionicons
-              name="information-circle-outline"
-              size={16}
-              color={colors.warning}
-            />
-            <Text style={styles.sampleText}>
-              {t.schemes.sampleNoticePrefix}{' '}
-              {FARMER_SCHEMES_DATASET_META.sampleVerificationDate}
-            </Text>
-          </View>
+          <OfflineDataBanner
+            cacheMeta={offlineCacheMeta}
+            isOnline={isOnline}
+            labels={t.offline}
+            style={styles.offlineBanner}
+          />
         }
         ListEmptyComponent={
           <Card variant="cream" style={styles.emptyCard}>
@@ -566,23 +562,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: spacing.xl,
   },
-  sampleBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs + 2,
-    backgroundColor: colors.warningLight,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.sm + 4,
-    paddingVertical: spacing.sm,
+  offlineBanner: {
     marginBottom: layout.itemGap,
-  },
-  sampleText: {
-    flex: 1,
-    fontSize: fontSize.xs,
-    fontWeight: fontWeight.medium,
-    color: colors.textPrimary,
   },
   separator: {
     height: layout.itemGap,

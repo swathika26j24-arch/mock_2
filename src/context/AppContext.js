@@ -8,11 +8,14 @@ import {
   addBookmarkId,
   buildHistoryEntry,
   cancelTaskReminderAsync,
+  hydrateOfflineCatalog,
   loadBookmarks,
   loadHistory,
   persistHistory,
+  probeConnectivityAsync,
   removeBookmarkId,
   saveBookmarks,
+  saveSchemesCacheSnapshot,
   toggleBookmarkId,
 } from '../services';
 
@@ -42,6 +45,16 @@ export function AppProvider({ children }) {
   const [history, setHistory] = useState([]);
   const [reminders, setReminders] = useState([]);
   const [selectedState, setSelectedStateValue] = useState(DEFAULT_USER_STATE);
+  const [offlineCacheMeta, setOfflineCacheMeta] = useState({
+    source: 'bundled',
+    isOfflineReady: true,
+    cachedAt: null,
+    verificationDate: null,
+    verificationStatus: 'sample-unverified',
+    schemeCount: SCHEMES.length,
+    version: '1.0.0-sample',
+  });
+  const [isOnline, setIsOnline] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -61,10 +74,12 @@ export function AppProvider({ children }) {
           STORAGE_KEYS.REMINDERS,
           STORAGE_KEYS.USER_STATE,
         ]);
-        const [restoredSaved, restoredHistory] = await Promise.all([
-          loadBookmarks(DEFAULT_SAVED_SCHEME_IDS, VALID_SCHEME_IDS),
-          loadHistory(),
-        ]);
+        const [restoredSaved, restoredHistory, offlineCatalog] =
+          await Promise.all([
+            loadBookmarks(DEFAULT_SAVED_SCHEME_IDS, VALID_SCHEME_IDS),
+            loadHistory(),
+            hydrateOfflineCatalog(),
+          ]);
 
         if (!isMounted) return;
 
@@ -79,6 +94,13 @@ export function AppProvider({ children }) {
 
         setSavedSchemeIds(restoredSaved);
         setHistory(restoredHistory);
+        if (offlineCatalog?.cacheMeta) {
+          setOfflineCacheMeta(offlineCatalog.cacheMeta);
+        }
+
+        probeConnectivityAsync().then((res) => {
+          if (isMounted) setIsOnline(res.isOnline);
+        });
 
         if (storedGuide?.[1]) {
           const parsedGuide = JSON.parse(storedGuide[1]);
@@ -435,6 +457,30 @@ export function AppProvider({ children }) {
     clearAllReminders();
   }, [clearSavedSchemes, clearHistory, clearAllGuideProgress, clearAllReminders]);
 
+  const refreshOfflineCache = useCallback(async () => {
+    const saved = await saveSchemesCacheSnapshot();
+    if (saved) {
+      setOfflineCacheMeta({
+        source: saved.source,
+        isOfflineReady: true,
+        cachedAt: saved.cachedAt,
+        verificationDate: saved.verificationDate,
+        verificationStatus: saved.verificationStatus,
+        schemeCount: saved.schemeCount,
+        version: saved.version,
+      });
+    }
+    const connectivity = await probeConnectivityAsync();
+    setIsOnline(connectivity.isOnline);
+    return { saved, connectivity };
+  }, []);
+
+  const checkConnectivity = useCallback(async () => {
+    const result = await probeConnectivityAsync();
+    setIsOnline(result.isOnline);
+    return result;
+  }, []);
+
   const finishSplash = useCallback(() => {
     setShowSplash(false);
   }, []);
@@ -474,6 +520,10 @@ export function AppProvider({ children }) {
       removeReminder,
       clearAllReminders,
       clearAllLocalData,
+      offlineCacheMeta,
+      isOnline,
+      refreshOfflineCache,
+      checkConnectivity,
     }),
     [
       isReady,
@@ -509,6 +559,10 @@ export function AppProvider({ children }) {
       removeReminder,
       clearAllReminders,
       clearAllLocalData,
+      offlineCacheMeta,
+      isOnline,
+      refreshOfflineCache,
+      checkConnectivity,
     ]
   );
 

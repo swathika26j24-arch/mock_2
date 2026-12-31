@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   Button,
   Card,
+  OfflineDataBanner,
   ScreenContainer,
   SectionHeader,
 } from '../components';
@@ -31,7 +32,13 @@ function getModeLabel(mode, tDetails) {
 
 export function SchemeDetailsScreen({ navigation, route }) {
   const { language, t } = useTranslation();
-  const { isSchemeSaved, toggleSavedScheme, recordHistoryEvent } = useApp();
+  const {
+    isSchemeSaved,
+    toggleSavedScheme,
+    recordHistoryEvent,
+    offlineCacheMeta,
+    isOnline,
+  } = useApp();
   const td = t.details;
 
   const schemeId = route?.params?.schemeId;
@@ -189,6 +196,15 @@ export function SchemeDetailsScreen({ navigation, route }) {
         {/* Verification Status */}
         <View style={styles.section}>
           <SectionHeader title={td.verificationTitle} />
+          <OfflineDataBanner
+            cacheMeta={{
+              ...offlineCacheMeta,
+              verificationDate:
+                scheme.verificationDate || offlineCacheMeta?.verificationDate,
+            }}
+            isOnline={isOnline}
+            labels={t.offline}
+          />
           <Card variant="cream" style={styles.verificationCard}>
             <View style={styles.verificationHeader}>
               <View style={styles.warningPill}>

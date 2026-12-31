@@ -15,29 +15,26 @@ import {
   SectionHeader,
 } from '../components';
 import { useApp } from '../context';
-import { SCHEMES, getCategoryById, getSchemeById } from '../data';
 import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
-import { HISTORY_TYPES } from '../services';
+import {
+  DEFAULT_COMPARE_SCHEME_IDS,
+  HISTORY_TYPES,
+  MAX_COMPARE_SCHEMES,
+  addComparisonId,
+  buildComparisonKey,
+  getAllSchemes,
+  getCategoryById,
+  getSchemesByIds,
+  removeComparisonId,
+  sanitizeComparisonIds,
+} from '../services';
 import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
 
-const MAX_COMPARE = 4;
-const DEFAULT_COMPARE_IDS = ['pm-kisan', 'pmfby'];
+const MAX_COMPARE = MAX_COMPARE_SCHEMES;
+const DEFAULT_COMPARE_IDS = DEFAULT_COMPARE_SCHEME_IDS;
+const SCHEMES = getAllSchemes();
 const COL_WIDTH = 220;
-
-function sanitizeIds(ids) {
-  if (!Array.isArray(ids)) return [];
-  const seen = new Set();
-  const result = [];
-  for (const id of ids) {
-    if (result.length >= MAX_COMPARE) break;
-    if (!seen.has(id) && getSchemeById(id)) {
-      seen.add(id);
-      result.push(id);
-    }
-  }
-  return result;
-}
 
 function getModeText(mode, tc) {
   if (mode === 'online') return tc.modeOnline;
@@ -56,21 +53,21 @@ export function CompareScreen({ navigation, route }) {
   const tc = t.compare;
   const lastRecordedRef = useRef('');
 
-  const initialIds = sanitizeIds(route?.params?.schemeIds);
+  const initialIds = sanitizeComparisonIds(route?.params?.schemeIds);
   const [selectedIds, setSelectedIds] = useState(
     initialIds.length > 0 ? initialIds : DEFAULT_COMPARE_IDS
   );
   const [showPicker, setShowPicker] = useState(false);
 
   useEffect(() => {
-    const incoming = sanitizeIds(route?.params?.schemeIds);
+    const incoming = sanitizeComparisonIds(route?.params?.schemeIds);
     if (incoming.length > 0) {
       setSelectedIds(incoming);
     }
   }, [route?.params?.schemeIds]);
 
   const comparisonKey = useMemo(
-    () => [...selectedIds].sort().join('|'),
+    () => buildComparisonKey(selectedIds),
     [selectedIds]
   );
 
@@ -85,7 +82,7 @@ export function CompareScreen({ navigation, route }) {
   }, [comparisonKey, selectedIds, recordHistoryEvent]);
 
   const selectedSchemes = useMemo(
-    () => selectedIds.map((id) => getSchemeById(id)).filter(Boolean),
+    () => getSchemesByIds(selectedIds),
     [selectedIds]
   );
 
@@ -97,12 +94,11 @@ export function CompareScreen({ navigation, route }) {
   const isFull = selectedIds.length >= MAX_COMPARE;
 
   function addScheme(schemeId) {
-    if (isFull || selectedIds.includes(schemeId)) return;
-    setSelectedIds((prev) => [...prev, schemeId]);
+    setSelectedIds((prev) => addComparisonId(prev, schemeId));
   }
 
   function removeScheme(schemeId) {
-    setSelectedIds((prev) => prev.filter((id) => id !== schemeId));
+    setSelectedIds((prev) => removeComparisonId(prev, schemeId));
   }
 
   function renderMatrixRow(label, iconName, renderCell) {

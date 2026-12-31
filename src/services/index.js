@@ -1,5 +1,44 @@
 export { apiRequest } from './api';
 export {
+  BOOKMARKS_STORAGE_KEY,
+  addBookmarkId,
+  isBookmarkId,
+  loadBookmarks,
+  removeBookmarkId,
+  sanitizeBookmarkIds,
+  saveBookmarks,
+  toggleBookmarkId,
+} from './bookmarkService';
+export {
+  DEFAULT_COMPARE_SCHEME_IDS,
+  MAX_COMPARE_SCHEMES,
+  addComparisonId,
+  buildComparisonKey,
+  buildComparisonSummary,
+  removeComparisonId,
+  sanitizeComparisonIds,
+} from './comparisonService';
+export {
+  DEFAULT_SCHEME_FILTERS,
+  applySchemeFilters,
+  countActiveFilters,
+  getFilterOptions,
+  hasActiveFilters,
+  matchesBenefitType,
+  matchesCategory,
+  matchesCoverage,
+  matchesState,
+} from './filterService';
+export {
+  getJsonItem,
+  getRawItem,
+  multiGetRaw,
+  removeStorageItem,
+  removeStorageItems,
+  setJsonItem,
+  setRawItem,
+} from './localStorageService';
+export {
   REMINDER_CHANNEL_ID,
   REMINDER_PRESETS,
   cancelTaskReminderAsync,
@@ -11,6 +50,26 @@ export {
   requestNotificationPermissionsAsync,
   scheduleTaskReminderAsync,
 } from './notifications';
+export {
+  getAllCategories,
+  getAllSchemes,
+  getCategoryById,
+  getDatasetMeta,
+  getDefaultSavedSchemeIds,
+  getFarmerSchemes,
+  getFeaturedSchemes,
+  getOfficialResources,
+  getSchemeById,
+  getSchemesByCategory,
+  getSchemesByIds,
+  getValidSchemeIds,
+} from './schemeService';
+export {
+  buildSchemeSearchText,
+  getSearchSuggestions,
+  normalizeSearchQuery,
+  searchSchemes,
+} from './searchService';
 export {
   HISTORY_STORAGE_KEY,
   HISTORY_TYPES,

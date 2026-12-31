@@ -5,13 +5,15 @@ import { DEFAULT_SAVED_SCHEME_IDS, SCHEMES, STATE_FILTERS } from '../data';
 import {
   HISTORY_TYPES,
   MAX_HISTORY_ENTRIES,
+  addBookmarkId,
   buildHistoryEntry,
   cancelTaskReminderAsync,
+  loadBookmarks,
   loadHistory,
-  loadSavedSchemes,
   persistHistory,
-  persistSavedSchemes,
-  sanitizeSavedIds,
+  removeBookmarkId,
+  saveBookmarks,
+  toggleBookmarkId,
 } from '../services';
 
 const STORAGE_KEYS = {
@@ -60,7 +62,7 @@ export function AppProvider({ children }) {
           STORAGE_KEYS.USER_STATE,
         ]);
         const [restoredSaved, restoredHistory] = await Promise.all([
-          loadSavedSchemes(DEFAULT_SAVED_SCHEME_IDS, VALID_SCHEME_IDS),
+          loadBookmarks(DEFAULT_SAVED_SCHEME_IDS, VALID_SCHEME_IDS),
           loadHistory(),
         ]);
 
@@ -143,9 +145,9 @@ export function AppProvider({ children }) {
   const saveScheme = useCallback((schemeId) => {
     if (!schemeId || !VALID_SCHEME_IDS.includes(schemeId)) return;
     setSavedSchemeIds((prev) => {
-      if (prev.includes(schemeId)) return prev;
-      const next = sanitizeSavedIds([schemeId, ...prev], VALID_SCHEME_IDS);
-      persistSavedSchemes(next);
+      const next = addBookmarkId(prev, schemeId, VALID_SCHEME_IDS);
+      if (next === prev) return prev;
+      saveBookmarks(next, VALID_SCHEME_IDS);
       return next;
     });
   }, []);
@@ -153,9 +155,9 @@ export function AppProvider({ children }) {
   const removeSavedScheme = useCallback((schemeId) => {
     if (!schemeId) return;
     setSavedSchemeIds((prev) => {
-      if (!prev.includes(schemeId)) return prev;
-      const next = prev.filter((id) => id !== schemeId);
-      persistSavedSchemes(next);
+      const next = removeBookmarkId(prev, schemeId);
+      if (next.length === prev.length) return prev;
+      saveBookmarks(next, VALID_SCHEME_IDS);
       return next;
     });
   }, []);
@@ -163,17 +165,15 @@ export function AppProvider({ children }) {
   const toggleSavedScheme = useCallback((schemeId) => {
     if (!schemeId || !VALID_SCHEME_IDS.includes(schemeId)) return;
     setSavedSchemeIds((prev) => {
-      const next = prev.includes(schemeId)
-        ? prev.filter((id) => id !== schemeId)
-        : [schemeId, ...prev];
-      persistSavedSchemes(next);
+      const next = toggleBookmarkId(prev, schemeId, VALID_SCHEME_IDS);
+      saveBookmarks(next, VALID_SCHEME_IDS);
       return next;
     });
   }, []);
 
   const clearSavedSchemes = useCallback(() => {
     setSavedSchemeIds([]);
-    persistSavedSchemes([]);
+    saveBookmarks([]);
   }, []);
 
   const isSchemeSaved = useCallback(

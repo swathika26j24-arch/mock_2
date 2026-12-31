@@ -13,14 +13,20 @@ import {
   SectionHeader,
 } from '../components';
 import { useApp } from '../context';
-import {
-  SCHEME_CATEGORIES,
-  SCHEMES,
-  getCategoryById,
-} from '../data';
 import { useTranslation } from '../hooks';
 import { ROUTES } from '../navigation/routes';
+import {
+  getAllCategories,
+  getAllSchemes,
+  getCategoryById,
+  getFeaturedSchemes,
+  getSchemesByIds,
+  searchSchemes,
+} from '../services';
 import { colors, fontSize, fontWeight, layout, spacing } from '../theme';
+
+const SCHEME_CATEGORIES = getAllCategories();
+const SCHEMES = getAllSchemes();
 
 export function HomeScreen({ navigation }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -30,34 +36,12 @@ export function HomeScreen({ navigation }) {
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const featuredSchemes = useMemo(() => {
-    const pool = normalizedQuery
-      ? SCHEMES
-      : SCHEMES.filter((scheme) => scheme.featured);
-
-    if (!normalizedQuery) return pool;
-
-    return pool.filter((scheme) => {
-      const category = getCategoryById(scheme.categoryId);
-      const haystack = [
-        scheme.title.en,
-        scheme.title.ta,
-        scheme.summary.en,
-        scheme.summary.ta,
-        category?.label.en || '',
-        category?.label.ta || '',
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(normalizedQuery);
-    });
+    if (!normalizedQuery) return getFeaturedSchemes();
+    return searchSchemes(normalizedQuery, SCHEMES, getCategoryById);
   }, [normalizedQuery]);
 
   const savedSchemes = useMemo(
-    () =>
-      savedSchemeIds
-        .map((id) => SCHEMES.find((scheme) => scheme.id === id))
-        .filter(Boolean)
-        .slice(0, 2),
+    () => getSchemesByIds(savedSchemeIds).slice(0, 2),
     [savedSchemeIds]
   );
 

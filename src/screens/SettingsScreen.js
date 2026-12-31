@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
   Button,
   Card,
+  FilterChip,
   LanguageSelector,
   ScreenContainer,
   ScreenHeader,
   SectionHeader,
 } from '../components';
 import { useApp } from '../context';
+import { STATE_FILTERS } from '../data';
 import { useTranslation } from '../hooks';
 import {
   getNotificationPermissionStatusAsync,
@@ -18,12 +27,26 @@ import {
 } from '../services';
 import { colors, fontSize, fontWeight, layout, radius, spacing } from '../theme';
 
+const AVAILABLE_STATES = STATE_FILTERS.filter((s) => s.id !== 'all');
+
 function getPermissionLabel(status, tr) {
-  if (status === 'granted') return { text: tr.statusGranted, color: colors.success, bg: colors.successLight };
-  if (status === 'blocked') return { text: tr.statusBlocked, color: colors.error, bg: colors.errorLight };
-  if (status === 'denied') return { text: tr.statusDenied, color: colors.warning, bg: colors.warningLight };
-  if (status === 'unavailable') return { text: tr.statusUnavailable, color: colors.textMuted, bg: colors.creamDark };
-  return { text: tr.statusUndetermined, color: colors.textSecondary, bg: colors.creamDark };
+  if (status === 'granted') {
+    return { text: tr.statusGranted, color: colors.success, bg: colors.successLight };
+  }
+  if (status === 'blocked') {
+    return { text: tr.statusBlocked, color: colors.error, bg: colors.errorLight };
+  }
+  if (status === 'denied') {
+    return { text: tr.statusDenied, color: colors.warning, bg: colors.warningLight };
+  }
+  if (status === 'unavailable') {
+    return { text: tr.statusUnavailable, color: colors.textMuted, bg: colors.creamDark };
+  }
+  return {
+    text: tr.statusUndetermined,
+    color: colors.textSecondary,
+    bg: colors.creamDark,
+  };
 }
 
 function formatReminderTime(isoString) {
@@ -42,13 +65,34 @@ function formatReminderTime(isoString) {
 }
 
 export function SettingsScreen() {
-  const { resetOnboarding, reminders, removeReminder, clearAllReminders } =
-    useApp();
+  const {
+    resetOnboarding,
+    selectedState,
+    setSelectedState,
+    savedSchemeIds,
+    clearSavedSchemes,
+    history,
+    clearHistory,
+    guideProgress,
+    clearAllGuideProgress,
+    reminders,
+    removeReminder,
+    clearAllReminders,
+    clearAllLocalData,
+  } = useApp();
   const { language, setLanguage, t } = useTranslation();
+  const ts = t.settings;
   const tr = t.reminders;
 
   const [permissionStatus, setPermissionStatus] = useState('undetermined');
   const [requesting, setRequesting] = useState(false);
+
+  const guideCount = Object.keys(guideProgress || {}).length;
+  const hasAnyLocalData =
+    savedSchemeIds.length > 0 ||
+    history.length > 0 ||
+    guideCount > 0 ||
+    reminders.length > 0;
 
   useEffect(() => {
     let active = true;
@@ -67,7 +111,49 @@ export function SettingsScreen() {
     setRequesting(false);
   }
 
+  function handleConfirmClearAllData() {
+    Alert.alert(ts.clearAllTitle, ts.clearAllBody, [
+      { text: ts.clearCancel, style: 'cancel' },
+      {
+        text: ts.clearConfirm,
+        style: 'destructive',
+        onPress: clearAllLocalData,
+      },
+    ]);
+  }
+
   const permMeta = getPermissionLabel(permissionStatus, tr);
+
+  const dataRows = [
+    {
+      key: 'saved',
+      icon: 'bookmark-outline',
+      label: ts.dataSavedLabel,
+      count: savedSchemeIds.length,
+      onClear: clearSavedSchemes,
+    },
+    {
+      key: 'history',
+      icon: 'time-outline',
+      label: ts.dataHistoryLabel,
+      count: history.length,
+      onClear: clearHistory,
+    },
+    {
+      key: 'guides',
+      icon: 'clipboard-outline',
+      label: ts.dataGuidesLabel,
+      count: guideCount,
+      onClear: clearAllGuideProgress,
+    },
+    {
+      key: 'reminders',
+      icon: 'notifications-outline',
+      label: ts.dataRemindersLabel,
+      count: reminders.length,
+      onClear: clearAllReminders,
+    },
+  ];
 
   return (
     <ScreenContainer>
@@ -77,15 +163,16 @@ export function SettingsScreen() {
       >
         <ScreenHeader
           variant="surface"
-          eyebrow={t.settings.eyebrow}
-          title={t.settings.title}
-          subtitle={t.settings.description}
+          eyebrow={ts.eyebrow}
+          title={ts.title}
+          subtitle={ts.description}
         />
 
+        {/* Language */}
         <View style={styles.section}>
-          <SectionHeader title={t.settings.languageSection} />
+          <SectionHeader title={ts.languageSection} />
           <Card variant="elevated" style={styles.card}>
-            <Text style={styles.hint}>{t.settings.languageHint}</Text>
+            <Text style={styles.hint}>{ts.languageHint}</Text>
             <LanguageSelector value={language} onChange={setLanguage} />
             <View style={styles.savedRow}>
               <Ionicons
@@ -93,11 +180,34 @@ export function SettingsScreen() {
                 size={15}
                 color={colors.success}
               />
-              <Text style={styles.savedText}>{t.settings.savedStatus}</Text>
+              <Text style={styles.savedText}>{ts.savedStatus}</Text>
             </View>
           </Card>
         </View>
 
+        {/* Default State */}
+        <View style={styles.section}>
+          <SectionHeader title={ts.stateSection} />
+          <Card variant="elevated" style={styles.card}>
+            <Text style={styles.hint}>{ts.stateHint}</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipRow}
+            >
+              {AVAILABLE_STATES.map((item) => (
+                <FilterChip
+                  key={item.id}
+                  label={item.label[language] || item.label.en}
+                  active={selectedState === item.id}
+                  onPress={() => setSelectedState(item.id)}
+                />
+              ))}
+            </ScrollView>
+          </Card>
+        </View>
+
+        {/* Notifications & Reminders */}
         <View style={styles.section}>
           <SectionHeader
             title={tr.settingsSection}
@@ -173,11 +283,73 @@ export function SettingsScreen() {
           </Card>
         </View>
 
+        {/* Local Data Management */}
         <View style={styles.section}>
-          <SectionHeader title={t.settings.onboardingSection} />
+          <SectionHeader title={ts.dataSection} />
+          <Card variant="elevated" style={styles.card}>
+            <Text style={styles.hint}>{ts.dataHint}</Text>
+
+            <View style={styles.dataList}>
+              {dataRows.map((row, idx) => (
+                <View
+                  key={row.key}
+                  style={[styles.dataRow, idx > 0 && styles.dividerTop]}
+                >
+                  <View style={styles.dataLeft}>
+                    <View style={styles.dataIconWrap}>
+                      <Ionicons
+                        name={row.icon}
+                        size={17}
+                        color={colors.primary}
+                      />
+                    </View>
+                    <Text style={styles.dataLabel}>{row.label}</Text>
+                  </View>
+
+                  <View style={styles.dataRight}>
+                    <View style={styles.dataCountPill}>
+                      <Text style={styles.dataCountText}>{row.count}</Text>
+                    </View>
+                    <TouchableOpacity
+                      disabled={row.count === 0}
+                      onPress={row.onClear}
+                      hitSlop={8}
+                      activeOpacity={0.7}
+                      style={row.count === 0 ? styles.disabledAction : null}
+                    >
+                      <Text
+                        style={[
+                          styles.clearLink,
+                          row.count === 0 && styles.clearLinkDisabled,
+                        ]}
+                      >
+                        {ts.clearItem}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))}
+            </View>
+
+            <Button
+              title={ts.clearAllData}
+              variant="outline"
+              size="sm"
+              leftIcon="trash-outline"
+              disabled={!hasAnyLocalData}
+              onPress={handleConfirmClearAllData}
+              style={styles.clearAllBtn}
+              textStyle={styles.clearAllText}
+            />
+          </Card>
+        </View>
+
+        {/* Onboarding */}
+        <View style={styles.section}>
+          <SectionHeader title={ts.onboardingSection} />
           <Card variant="elevated" style={styles.card}>
             <Button
-              title={t.settings.replayOnboarding}
+              title={ts.replayOnboarding}
               variant="outline"
               leftIcon="refresh-outline"
               onPress={resetOnboarding}
@@ -205,6 +377,10 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     color: colors.textSecondary,
     lineHeight: 20,
+  },
+  chipRow: {
+    gap: spacing.xs + 2,
+    paddingRight: spacing.xs,
   },
   savedRow: {
     flexDirection: 'row',
@@ -275,5 +451,82 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xs + 1,
     color: colors.textMuted,
     fontStyle: 'italic',
+  },
+  dataList: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    backgroundColor: colors.cream,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: spacing.xs,
+  },
+  dataRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: spacing.sm + 2,
+    gap: spacing.sm,
+  },
+  dividerTop: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  dataLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  dataIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dataLabel: {
+    flex: 1,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.semibold,
+    color: colors.textPrimary,
+  },
+  dataRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  dataCountPill: {
+    minWidth: 28,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xs + 2,
+  },
+  dataCountText: {
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.bold,
+    color: colors.textPrimary,
+  },
+  clearLink: {
+    fontSize: fontSize.xs + 1,
+    fontWeight: fontWeight.bold,
+    color: colors.error,
+  },
+  clearLinkDisabled: {
+    color: colors.textMuted,
+  },
+  disabledAction: {
+    opacity: 0.6,
+  },
+  clearAllBtn: {
+    borderColor: colors.error,
+  },
+  clearAllText: {
+    color: colors.error,
   },
 });

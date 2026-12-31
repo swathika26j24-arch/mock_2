@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DOCUMENT_STATUS, DOCUMENT_STATUS_VALUES, LANGUAGES } from '../constants';
-import { DEFAULT_SAVED_SCHEME_IDS, SCHEMES } from '../data';
+import { DEFAULT_SAVED_SCHEME_IDS, SCHEMES, STATE_FILTERS } from '../data';
 import {
   HISTORY_TYPES,
   MAX_HISTORY_ENTRIES,
@@ -19,9 +19,14 @@ const STORAGE_KEYS = {
   ONBOARDED: '@kisora/has_onboarded',
   GUIDE_PROGRESS: '@kisora/guide_progress',
   REMINDERS: '@kisora/reminders',
+  USER_STATE: '@kisora/user_state',
 };
 
 const VALID_SCHEME_IDS = SCHEMES.map((scheme) => scheme.id);
+const VALID_STATE_IDS = STATE_FILTERS.filter((s) => s.id !== 'all').map(
+  (s) => s.id
+);
+const DEFAULT_USER_STATE = 'tamil-nadu';
 
 const AppContext = createContext(null);
 
@@ -34,19 +39,26 @@ export function AppProvider({ children }) {
   const [guideProgress, setGuideProgress] = useState({});
   const [history, setHistory] = useState([]);
   const [reminders, setReminders] = useState([]);
+  const [selectedState, setSelectedStateValue] = useState(DEFAULT_USER_STATE);
 
   useEffect(() => {
     let isMounted = true;
 
     async function hydrate() {
       try {
-        const [storedLanguage, storedOnboarded, storedGuide, storedReminders] =
-          await AsyncStorage.multiGet([
-            STORAGE_KEYS.LANGUAGE,
-            STORAGE_KEYS.ONBOARDED,
-            STORAGE_KEYS.GUIDE_PROGRESS,
-            STORAGE_KEYS.REMINDERS,
-          ]);
+        const [
+          storedLanguage,
+          storedOnboarded,
+          storedGuide,
+          storedReminders,
+          storedState,
+        ] = await AsyncStorage.multiGet([
+          STORAGE_KEYS.LANGUAGE,
+          STORAGE_KEYS.ONBOARDED,
+          STORAGE_KEYS.GUIDE_PROGRESS,
+          STORAGE_KEYS.REMINDERS,
+          STORAGE_KEYS.USER_STATE,
+        ]);
         const [restoredSaved, restoredHistory] = await Promise.all([
           loadSavedSchemes(DEFAULT_SAVED_SCHEME_IDS, VALID_SCHEME_IDS),
           loadHistory(),
@@ -78,6 +90,11 @@ export function AppProvider({ children }) {
           if (Array.isArray(parsedReminders)) {
             setReminders(parsedReminders);
           }
+        }
+
+        const stateVal = storedState?.[1];
+        if (stateVal && VALID_STATE_IDS.includes(stateVal)) {
+          setSelectedStateValue(stateVal);
         }
       } catch {
         // Ignore storage read failures and proceed with defaults
@@ -384,6 +401,21 @@ export function AppProvider({ children }) {
     [persistReminders]
   );
 
+  const setSelectedState = useCallback(async (nextState) => {
+    if (!VALID_STATE_IDS.includes(nextState)) return;
+    setSelectedStateValue(nextState);
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.USER_STATE, nextState);
+    } catch {
+      // Ignore storage write failures
+    }
+  }, []);
+
+  const clearAllGuideProgress = useCallback(() => {
+    setGuideProgress({});
+    AsyncStorage.removeItem(STORAGE_KEYS.GUIDE_PROGRESS).catch(() => {});
+  }, []);
+
   const clearAllReminders = useCallback(() => {
     setReminders((prev) => {
       prev.forEach((item) => {
@@ -396,6 +428,13 @@ export function AppProvider({ children }) {
     });
   }, [persistReminders]);
 
+  const clearAllLocalData = useCallback(() => {
+    clearSavedSchemes();
+    clearHistory();
+    clearAllGuideProgress();
+    clearAllReminders();
+  }, [clearSavedSchemes, clearHistory, clearAllGuideProgress, clearAllReminders]);
+
   const finishSplash = useCallback(() => {
     setShowSplash(false);
   }, []);
@@ -407,6 +446,8 @@ export function AppProvider({ children }) {
       finishSplash,
       language,
       setLanguage,
+      selectedState,
+      setSelectedState,
       hasOnboarded,
       completeOnboarding,
       resetOnboarding,
@@ -423,6 +464,7 @@ export function AppProvider({ children }) {
       toggleGuideDocument,
       toggleGuideStep,
       resetGuideProgress,
+      clearAllGuideProgress,
       history,
       recordHistoryEvent,
       deleteHistoryItem,
@@ -431,6 +473,7 @@ export function AppProvider({ children }) {
       addReminder,
       removeReminder,
       clearAllReminders,
+      clearAllLocalData,
     }),
     [
       isReady,
@@ -438,6 +481,8 @@ export function AppProvider({ children }) {
       finishSplash,
       language,
       setLanguage,
+      selectedState,
+      setSelectedState,
       hasOnboarded,
       completeOnboarding,
       resetOnboarding,
@@ -454,6 +499,7 @@ export function AppProvider({ children }) {
       toggleGuideDocument,
       toggleGuideStep,
       resetGuideProgress,
+      clearAllGuideProgress,
       history,
       recordHistoryEvent,
       deleteHistoryItem,
@@ -462,6 +508,7 @@ export function AppProvider({ children }) {
       addReminder,
       removeReminder,
       clearAllReminders,
+      clearAllLocalData,
     ]
   );
 

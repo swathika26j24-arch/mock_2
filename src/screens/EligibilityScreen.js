@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -52,12 +52,18 @@ function getCheckIcon(result) {
 }
 
 export function EligibilityScreen({ navigation }) {
-  const { recordHistoryEvent } = useApp();
+  const { recordHistoryEvent, selectedState } = useApp();
   const { language, t } = useTranslation();
   const te = t.eligibility;
 
   const [age, setAge] = useState('34');
-  const [stateId, setStateId] = useState('tamil-nadu');
+  const [stateId, setStateId] = useState(selectedState || 'tamil-nadu');
+
+  useEffect(() => {
+    if (selectedState) {
+      setStateId(selectedState);
+    }
+  }, [selectedState]);
   const [occupation, setOccupation] = useState('farmer');
   const [hasLand, setHasLand] = useState(true);
   const [annualIncome, setAnnualIncome] = useState('');

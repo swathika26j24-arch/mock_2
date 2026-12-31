@@ -167,7 +167,7 @@ Kisora uses a **layered, modular JavaScript architecture** with strict separatio
 | **Entry & Providers** | `index.js`, `App.js` | Registers root component, configures notification handler, wraps `SafeAreaProvider` and `AppProvider` |
 | **Navigation** | `src/navigation/` | `routes.js` (16 route constants), `MainTabNavigator.js` (5 bottom tabs), `AppNavigator.js` (root native stack with 8 pushed routes + onboarding gate + splash) |
 | **Screens** | `src/screens/` | **15 screens** wired to `AppContext` and modular services |
-| **Reusable UI** | `src/components/common/` | **13 UI components** with unified green/white/cream styling and accessibility props |
+| **Reusable UI** | `src/components/common/` | **14 UI components** with unified green/white/cream styling and accessibility props |
 | **State & Persistence** | `src/context/AppContext.js` | Hydrates language, onboarding, state, bookmarks, guide progress, history, reminders, and offline cache |
 | **Hooks** | `src/hooks/useTranslation.js` | Exposes `{ language, setLanguage, t, translate }` with English fallback |
 | **Services** | `src/services/` | `localStorageService`, `schemeService`, `searchService`, `filterService`, `bookmarkService`, `comparisonService`, `storage`, `offlineCacheService`, `notifications`, `api` |

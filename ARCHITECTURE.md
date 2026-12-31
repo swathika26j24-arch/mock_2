@@ -14,7 +14,7 @@ Kisora separates navigation, screens, reusable UI primitives, hydrated context s
 flowchart TD
   Entry["index.js / App.js (SafeAreaProvider + AppProvider + Notification Handler)"] --> Nav["src/navigation (AppNavigator + MainTabNavigator)"]
   Nav --> Screens["src/screens (15 Screens)"]
-  Screens --> Components["src/components/common (13 Shared UI Components)"]
+  Screens --> Components["src/components/common (14 Shared UI Components)"]
   Screens --> Context["src/context/AppContext.js (Hydrated Global State)"]
   Screens --> Hooks["src/hooks/useTranslation.js (EN/TA Localization)"]
   Screens --> Services["src/services (10 Modular Service Modules)"]
@@ -33,7 +33,7 @@ flowchart TD
 | **Root Entry** | `index.js`, `App.js` | Registers root component, configures `expo-notifications` foreground behavior, wraps `SafeAreaProvider` and `AppProvider`. |
 | **Navigation** | `src/navigation/` | `routes.js` (16 route constants), `MainTabNavigator.js` (5 bottom tabs), `AppNavigator.js` (splash gate, onboarding gate, 8 pushed stack routes). |
 | **Screens** | `src/screens/` | 15 screens: `Splash`, `Onboarding`, `Home`, `Schemes`, `Eligibility`, `SavedSchemes`, `Profile`, `SchemeDetails`, `Compare`, `ApplicationGuide`, `History`, `Settings`, `Help`, `Faqs`, `About`. |
-| **Reusable UI** | `src/components/common/` | `Button`, `Card`, `CategoryChip`, `DocumentChecklist`, `FilterChip`, `Input`, `LanguageSelector`, `OfflineDataBanner`, `ReminderCard`, `SchemeCard`, `ScreenContainer`, `ScreenHeader`, `ScreenLinkCard`, `SectionHeader` (14 files incl. barrel `index.js`). |
+| **Reusable UI** | `src/components/common/` | `Button`, `Card`, `CategoryChip`, `DocumentChecklist`, `FilterChip`, `Input`, `LanguageSelector`, `OfflineDataBanner`, `ReminderCard`, `SchemeCard`, `ScreenContainer`, `ScreenHeader`, `ScreenLinkCard`, `SectionHeader` (15 files incl. barrel `index.js`). |
 | **Global State** | `src/context/AppContext.js` | Hydrates language, onboarding flag, default state, bookmarks, guide progress, decision history, reminders, and offline scheme snapshot; exposes connectivity probe. |
 | **Hooks** | `src/hooks/useTranslation.js` | Provides `{ language, setLanguage, t, translate }` with dot-path resolution and English fallback. |
 | **Services** | `src/services/` | `localStorageService`, `schemeService`, `searchService`, `filterService`, `bookmarkService`, `comparisonService`, `storage` (decision history + compatibility exports), `offlineCacheService`, `notifications`, `api`. |

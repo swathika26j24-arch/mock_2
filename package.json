@@ -24,7 +24,8 @@
     "build:android:dev": "npx eas-cli@latest build --platform android --profile development",
     "build:android:apk": "npx eas-cli@latest build --platform android --profile preview",
     "build:android:prod-apk": "npx eas-cli@latest build --platform android --profile production-apk",
-    "build:android:aab": "npx eas-cli@latest build --platform android --profile production"
+    "build:android:aab": "npx eas-cli@latest build --platform android --profile production",
+    "test": "node --test tests/data.test.mjs tests/services.test.mjs tests/eligibility.test.mjs tests/security-i18n-nav.test.mjs"
   },
   "private": true
 }

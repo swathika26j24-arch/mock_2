@@ -1,0 +1,33 @@
+ds,categories,n[BACKSPACE]and_navigation_to_scheme_details.commit_and_push_into_github
+prop[BACKSPACE]mpt_8[RSHIFT]
+add_scheme_search_and_filters_for_category,state,benefit_type,government_coverage.include_clear_filters_and_empty_states[BACKSPACE]_commit_and_push
+p[BACKSPACE]
+
+prompt[RSHIFT]-9[RSHIFT]
+build_a_scheme_details_screen_showing_benefits,eligibility,required_documents,application_steps,official_references,_and_verification_status.commit_and_push.
+
+
+[Window: Windows Default Lock Screen - at 2026-12-31T11:17:12] 
+
+
+
+
+[Window: .gitkeep - mock_2 - Visual Studio Code - at 2026-12-31T11:44:07] prompt_10
+
+[Window: New Tab - Google Chrome - at 2026-12-31T11:44:42] kpr
+
+
+[Window: .gitkeep - mock_2 - Visual Studio Code - at 2026-12-31T11:44:53] [RSHIFT]
+
+prompt_10[RSHIFT]
+create_an_eligibility_checker_using_scheme-specific_rules.show_potential_eligibility_results_without_guaranteeing_reau[BACKSPACE][BACKSPACE]sults_without_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]government_approval.commit_and_push
+prompt_11[RSHIFT]
+build_a_comparison_screen_for_up_to_four_schemes,comparing_benefits,eligibility,documents,and_application_procedures.commit_and_push.
+prompt_12[RSHIFT]
+create__a_step_by_se[BACKSPACE]tep_application_guide_with_checkboxes_and_locally_saved_progree[BACKSPACE]ss_for_each_scheme.commit_and_push.
+
+prompt_13[RSHIFT]
+add_document_cj[BACKSPACE]hecklists_with_prepared,pending,n[BACKSPACE]and_not-applicable_statuses.save_checklist_progress_locally.commit_and_push.
+
+prompt_14[RSHIFT]
+implement_saved_schemes_using_asyncstorage.support_saving,removing,and_restoring_bookmarks_after_app_restart.commit_and_push.
